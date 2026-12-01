@@ -19,7 +19,7 @@
 | Área | Tecnología |
 | :--- | :--- |
 | **Frontend** | React / HTML5, CSS3, JavaScript |
-| **Backend** | Node.js / C# .NET |
+| **Backend** | Node.js / C# .NET | 
 | **Base de datos** | MariaDB / MySQL |
 
 ---
