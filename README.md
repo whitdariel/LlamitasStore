@@ -1,33 +1,152 @@
 # 🦙 LlamitasStore
 
-> Tienda online de componentes de computadoras y hardware de alto rendimiento con catálogo interactivo, carrito de compras y pasarela de pagos integrada para entusiastas de la tecnología y gamers.
+### Sistema de gestión y administración de una tienda
+
+LlamitasStore es una aplicación web desarrollada para facilitar la administración de una tienda, permitiendo gestionar productos, categorías, proveedores, usuarios, ventas e inventario desde un mismo sistema.
+
+El proyecto busca optimizar el manejo de la información, mantener un mejor control de las operaciones y garantizar una administración organizada mediante una base de datos relacional.
 
 ---
 
-##  Características
+## 📌 Características principales
 
--  **Catálogo de productos:** Búsqueda rápida y filtros por categoría (procesadores, GPUs, RAM, almacenamiento y más).
--  **Carrito de compras:** Gestión de productos en tiempo real con cálculo de totales.
--  **Autenticación de usuarios:** Registro e inicio de sesión seguro para clientes.
--  **Pasarela de pagos:** Procesamiento de transacciones integradas para compras en línea.
--  **Diseño responsive:** Interfaz adaptable a dispositivos móviles, tablets y computadoras.
+- **Gestión de usuarios:** registro y administración de usuarios del sistema.
+- **Roles y permisos:** organización de accesos según las funciones de cada usuario.
+- **Productos y categorías:** administración de productos, precios y existencias.
+- **Proveedores:** registro y gestión de información de proveedores.
+- **Inventario:** control de entradas y disponibilidad de productos.
+- **Ventas:** registro y administración de operaciones de venta.
+- **Detalle de ventas:** control de productos, cantidades y precios por operación.
+- **Automatización:** actualización del stock mediante triggers de base de datos.
+
+## 🛠️ Tecnologías utilizadas
+
+| Tecnología | Función |
+|---|---|
+| C# | Lenguaje de programación |
+| ASP.NET Core | Desarrollo de la aplicación web |
+| Entity Framework Core | Acceso y gestión de datos |
+| MariaDB / MySQL | Sistema de base de datos |
+| HTML5 y CSS3 | Estructura y estilos de interfaz |
+| Visual Studio Code | Entorno de desarrollo |
+| DBeaver | Administración de la base de datos |
+
+## 🗄️ Base de datos
+
+El sistema utiliza una base de datos relacional para organizar la información y mantener las relaciones entre sus diferentes entidades.
+
+### Principales entidades
+
+- Usuario
+- Rol
+- Permiso
+- Módulo
+- Producto
+- Categoría
+- Proveedor
+- Inventario
+- Venta
+- Detalle de venta
+
+### Normalización
+
+La estructura de la base de datos está diseñada siguiendo las tres formas normales (1FN, 2FN y 3FN), buscando:
+
+- Evitar la duplicación innecesaria de información.
+- Mantener los datos organizados.
+- Establecer relaciones mediante claves primarias y foráneas.
+- Mejorar la integridad y consistencia de los registros.
+
+## ⚙️ Automatización de la base de datos
+
+El proyecto contempla mecanismos para automatizar determinadas operaciones:
+
+**Triggers:**
+- Descontar automáticamente el stock cuando se registra un detalle de venta.
+- Incrementar el stock cuando se completa un ingreso de inventario.
+
+**Procedimiento almacenado:**
+- Consultar productos que presentan niveles bajos de stock.
+
+**Consultas SQL:**
+- `COUNT()` para contar registros.
+- `AVG()` para calcular promedios.
+- `GROUP BY` para agrupar información.
+- `LIMIT` para limitar resultados.
+
+## 💻 Requisitos previos
+
+Antes de ejecutar el proyecto, se necesita:
+
+- .NET SDK 9.
+- MariaDB o MySQL.
+- Visual Studio Code o Visual Studio.
+- DBeaver (opcional, para administrar la base de datos).
+
+## 🚀 Instalación y ejecución
+
+**1. Clonar el repositorio**
+
+```bash
+git clone URL_DEL_REPOSITORIO
+```
+
+**2. Ingresar a la carpeta del proyecto**
+
+```bash
+cd LlamitasStore-main
+```
+
+**3. Restaurar los paquetes**
+
+```bash
+dotnet restore
+```
+
+**4. Configurar la conexión a la base de datos**
+
+Modificar la cadena de conexión en la configuración del proyecto, utilizando los datos correspondientes del servidor MariaDB o MySQL.
+
+**5. Ejecutar las migraciones**
+
+```bash
+dotnet ef database update
+```
+
+**6. Iniciar la aplicación**
+
+```bash
+dotnet run --project src/LlamitasStore/LlamitasStore.csproj
+```
+
+Una vez iniciada, acceder a la dirección local indicada en la consola.
+
+## 📁 Estructura del proyecto
+
+```text
+LlamitasStore/
+│
+├── src/
+│   └── LlamitasStore/
+│       ├── Controllers/    # Controladores
+│       ├── Models/         # Modelos y entidades
+│       ├── Data/           # Contexto y datos
+│       ├── Views/          # Vistas de la aplicación
+│       ├── wwwroot/        # Archivos estáticos
+│       ├── Infraestructura/# Configuraciones y servicios
+│       ├── Program.cs      # Punto de entrada
+│       └── appsettings.json
+│
+├── README.md
+└── LlamitasStore.sln
+```
+
+## 👨‍💻 Objetivo del proyecto
+
+Desarrollar un sistema web que permita gestionar de manera eficiente las operaciones principales de una tienda, aplicando conocimientos de programación, desarrollo web, bases de datos relacionales, consultas SQL y diseño de sistemas.
 
 ---
 
-## Tecnologías
+**LlamitasStore** 🦙  
+*Organización, control y administración en un solo lugar.*
 
-| Área | Tecnología |
-| :--- | :--- |
-| **Frontend** | React / HTML5, CSS3, JavaScript |
-| **Backend** | Node.js / C# .NET | 
-| **Base de datos** | MariaDB / MySQL |
-
----
-
-## Instalación y Configuración
-
-Sigue estos pasos para clonar y ejecutar el proyecto en tu entorno local:
-
-1. **Clona el repositorio:**
-   ```bash
-   git clone [https://github.com/whitdariel/LlamitasStore.git](https://github.com/whitdariel/LlamitasStore.git)
