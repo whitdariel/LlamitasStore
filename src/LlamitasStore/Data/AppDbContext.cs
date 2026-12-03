@@ -434,7 +434,7 @@ public class AppDbContext : IdentityDbContext<Usuario, Rol, int>
 
     /// <summary>
     /// Columnas en snake_case (como la base original) y enums guardados como texto legible
-    /// (se ven claros en DBeaver/phpMyAdmin y no dependen del orden del enum).
+    /// (se ven claros en el editor de tablas de Supabase y no dependen del orden del enum).
     /// </summary>
     private static void AplicarConvencionesFinales(ModelBuilder b)
     {

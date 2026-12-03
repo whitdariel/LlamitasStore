@@ -5,7 +5,7 @@ namespace LlamitasStore.Data;
 public static class Transacciones
 {
     /// <summary>
-    /// Ejecuta <paramref name="accion"/> en una transacción compatible con la estrategia de reintentos de MySQL
+    /// Ejecuta <paramref name="accion"/> en una transacción compatible con la estrategia de reintentos de PostgreSQL
     /// (EnableRetryOnFailure no permite BeginTransaction directo). Si hay un fallo transitorio, se reintenta
     /// TODA la acción: debe cargar sus datos dentro de la lambda.
     /// </summary>

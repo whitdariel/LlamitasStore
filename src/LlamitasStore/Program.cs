@@ -16,17 +16,14 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
 
-// ---------- Base de datos (MySQL / MariaDB) ----------
+// ---------- Base de datos (PostgreSQL / Supabase) ----------
 var cadena = config.GetConnectionString("DefaultConnection");
 if (string.IsNullOrWhiteSpace(cadena))
     throw new InvalidOperationException(
-        "Falta ConnectionStrings:DefaultConnection. Configúrala en appsettings.Development.json, user-secrets o variables de entorno.");
-
-// Versión fija en configuración: AutoDetect abría una conexión al arrancar y la app no iniciaba si MySQL estaba apagado.
-var versionServidor = ServerVersion.Parse(config["Database:ServerVersion"] ?? "10.11.19-mariadb");
+        "Falta ConnectionStrings:DefaultConnection. Configúrala con user-secrets o variables de entorno (no en appsettings: lleva la contraseña).");
 
 builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseMySql(cadena, versionServidor, mysql => mysql.EnableRetryOnFailure(3)));
+    o.UseNpgsql(cadena, pg => pg.EnableRetryOnFailure(3)));
 
 // ---------- Identidad ----------
 builder.Services

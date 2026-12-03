@@ -26,10 +26,10 @@ El proyecto busca optimizar el manejo de la información, mantener un mejor cont
 | C# | Lenguaje de programación |
 | ASP.NET Core | Desarrollo de la aplicación web |
 | Entity Framework Core | Acceso y gestión de datos |
-| MariaDB / MySQL | Sistema de base de datos |
+| PostgreSQL (Supabase) | Sistema de base de datos |
 | HTML5 y CSS3 | Estructura y estilos de interfaz |
 | Visual Studio Code | Entorno de desarrollo |
-| DBeaver | Administración de la base de datos |
+| Supabase Studio | Administración de la base de datos |
 
 ## 🗄️ Base de datos
 
@@ -78,10 +78,10 @@ El proyecto contempla mecanismos para automatizar determinadas operaciones:
 
 Antes de ejecutar el proyecto, se necesita:
 
-- .NET SDK 9.
-- MariaDB o MySQL.
+- .NET SDK 10.
+- Un proyecto de Supabase (PostgreSQL).
 - Visual Studio Code o Visual Studio.
-- DBeaver (opcional, para administrar la base de datos).
+- Supabase Studio (panel web) para ver y administrar las tablas.
 
 ## 🚀 Instalación y ejecución
 
@@ -103,15 +103,24 @@ cd LlamitasStore-main
 dotnet restore
 ```
 
-**4. Configurar la conexión a la base de datos**
+**4. Configurar la conexión a la base de datos (Supabase / PostgreSQL)**
 
-Modificar la cadena de conexión en la configuración del proyecto, utilizando los datos correspondientes del servidor MariaDB o MySQL.
-
-**5. Ejecutar las migraciones**
+La base de datos está en [Supabase](https://supabase.com). En el panel del proyecto, abrir **Connect** y elegir **Method: Session pooler** (la conexión directa `db.<ref>.supabase.co` solo funciona con IPv6). Con esos datos, guardar la cadena con *user-secrets* para que la contraseña nunca quede en el repositorio:
 
 ```bash
-dotnet ef database update
+dotnet user-secrets set --project src/LlamitasStore "ConnectionStrings:DefaultConnection" "Host=aws-2-us-east-1.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.<ref-del-proyecto>;Password=<contraseña>;SSL Mode=Require"
 ```
+
+> No escribir la contraseña en `appsettings.json`. En producción, usar la variable de entorno `ConnectionStrings__DefaultConnection`.
+
+**5. Crear las tablas (migraciones)**
+
+```bash
+dotnet tool restore
+dotnet ef database update --project src/LlamitasStore
+```
+
+En desarrollo (`Database:MigrarAlIniciar = true`) la app también aplica las migraciones y carga los datos de demo al iniciar.
 
 **6. Iniciar la aplicación**
 

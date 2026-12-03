@@ -220,7 +220,7 @@ public class ServicioCatalogo
 
         var patron = "%" + EscaparLike(q) + "%";
         var categorias = await _db.Categorias.AsNoTracking()
-            .Where(c => c.Activa && EF.Functions.Like(c.Nombre, patron, "\\"))
+            .Where(c => c.Activa && EF.Functions.ILike(c.Nombre, patron, "\\"))
             .OrderBy(c => c.Orden).Take(3)
             .Select(c => new SugerenciaCategoria(c.Nombre, c.Slug))
             .ToListAsync(ct);
@@ -228,7 +228,7 @@ public class ServicioCatalogo
         var inicio = EscaparLike(q) + "%";
         var ids = await AplicarBusqueda(_db.Productos.AsNoTracking()
                 .Where(p => p.Estado == EstadoProducto.Activo && p.Categoria.Activa && p.Marca.Activa), q)
-            .OrderByDescending(p => EF.Functions.Like(p.Nombre, inicio, "\\"))
+            .OrderByDescending(p => EF.Functions.ILike(p.Nombre, inicio, "\\"))
             .ThenByDescending(p => p.Stock > 0)
             .ThenByDescending(p => p.Destacado)
             .ThenByDescending(p => p.TotalVendidos)
@@ -250,12 +250,12 @@ public class ServicioCatalogo
         {
             var patron = "%" + EscaparLike(termino) + "%";
             consulta = consulta.Where(p =>
-                EF.Functions.Like(p.Nombre, patron, "\\") ||
-                EF.Functions.Like(p.Sku, patron, "\\") ||
-                (p.Modelo != null && EF.Functions.Like(p.Modelo, patron, "\\")) ||
-                EF.Functions.Like(p.Marca.Nombre, patron, "\\") ||
-                EF.Functions.Like(p.Categoria.Nombre, patron, "\\") ||
-                EF.Functions.Like(p.DescripcionCorta, patron, "\\"));
+                EF.Functions.ILike(p.Nombre, patron, "\\") ||
+                EF.Functions.ILike(p.Sku, patron, "\\") ||
+                (p.Modelo != null && EF.Functions.ILike(p.Modelo, patron, "\\")) ||
+                EF.Functions.ILike(p.Marca.Nombre, patron, "\\") ||
+                EF.Functions.ILike(p.Categoria.Nombre, patron, "\\") ||
+                EF.Functions.ILike(p.DescripcionCorta, patron, "\\"));
         }
         return consulta;
     }

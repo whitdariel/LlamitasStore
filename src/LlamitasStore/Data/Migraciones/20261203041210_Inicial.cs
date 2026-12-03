@@ -1,6 +1,6 @@
 ﻿using System;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -12,71 +12,55 @@ namespace LlamitasStore.Data.Migraciones
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterDatabase()
-                .Annotation("MySql:CharSet", "utf8mb4");
-
             migrationBuilder.CreateTable(
                 name: "ajuste_tienda",
                 columns: table => new
                 {
-                    clave = table.Column<string>(type: "varchar(60)", maxLength: 60, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    valor = table.Column<string>(type: "varchar(1000)", maxLength: 1000, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    descripcion = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4")
+                    clave = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                    valor = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: false),
+                    descripcion = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ajuste_tienda", x => x.clave);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "categoria",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    nombre = table.Column<string>(type: "varchar(60)", maxLength: 60, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    slug = table.Column<string>(type: "varchar(80)", maxLength: 80, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    descripcion = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    icono = table.Column<string>(type: "varchar(60)", maxLength: 60, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    orden = table.Column<int>(type: "int", nullable: false),
-                    activa = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    tipo_componente = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4")
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    nombre = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                    slug = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
+                    descripcion = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    icono = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: true),
+                    orden = table.Column<int>(type: "integer", nullable: false),
+                    activa = table.Column<bool>(type: "boolean", nullable: false),
+                    tipo_componente = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_categoria", x => x.id);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "cupon",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    codigo = table.Column<string>(type: "varchar(40)", maxLength: 40, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    descripcion = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    tipo = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    valor = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    monto_minimo = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    fecha_inicio = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    fecha_fin = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    usos_maximos = table.Column<int>(type: "int", nullable: true),
-                    usos_por_usuario = table.Column<int>(type: "int", nullable: true),
-                    usos_actuales = table.Column<int>(type: "int", nullable: false),
-                    activo = table.Column<bool>(type: "tinyint(1)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    codigo = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                    descripcion = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    tipo = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    valor = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    monto_minimo = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    fecha_inicio = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    fecha_fin = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    usos_maximos = table.Column<int>(type: "integer", nullable: true),
+                    usos_por_usuario = table.Column<int>(type: "integer", nullable: true),
+                    usos_actuales = table.Column<int>(type: "integer", nullable: false),
+                    activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -84,201 +68,155 @@ namespace LlamitasStore.Data.Migraciones
                     table.CheckConstraint("ck_cupon_fechas", "fecha_fin > fecha_inicio");
                     table.CheckConstraint("ck_cupon_minimo", "monto_minimo >= 0");
                     table.CheckConstraint("ck_cupon_valor", "valor > 0");
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "marca",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    nombre = table.Column<string>(type: "varchar(60)", maxLength: 60, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    slug = table.Column<string>(type: "varchar(80)", maxLength: 80, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    descripcion = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    sitio_web = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    destacada = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    activa = table.Column<bool>(type: "tinyint(1)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    nombre = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                    slug = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
+                    descripcion = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    sitio_web = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    destacada = table.Column<bool>(type: "boolean", nullable: false),
+                    activa = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_marca", x => x.id);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "mensaje_contacto",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    nombre = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    email = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    asunto = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    mensaje = table.Column<string>(type: "varchar(3000)", maxLength: 3000, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    fecha = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    atendido = table.Column<bool>(type: "tinyint(1)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    nombre = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    email = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    asunto = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    mensaje = table.Column<string>(type: "character varying(3000)", maxLength: 3000, nullable: false),
+                    fecha = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    atendido = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_mensaje_contacto", x => x.id);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "modulo",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    clave = table.Column<string>(type: "varchar(40)", maxLength: 40, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    nombre = table.Column<string>(type: "varchar(60)", maxLength: 60, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    descripcion = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    orden = table.Column<int>(type: "int", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    clave = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                    nombre = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                    descripcion = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
+                    orden = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_modulo", x => x.id);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "proveedor",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    nombre = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    nit = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    telefono = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    email = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    direccion = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    activo = table.Column<bool>(type: "tinyint(1)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    nombre = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    nit = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: true),
+                    telefono = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    email = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
+                    direccion = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_proveedor", x => x.id);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "rol",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    descripcion = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    es_sistema = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    name = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    normalized_name = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    concurrency_stamp = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4")
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    descripcion = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
+                    es_sistema = table.Column<bool>(type: "boolean", nullable: false),
+                    name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    normalized_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    concurrency_stamp = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_rol", x => x.id);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "usuario",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    nombre = table.Column<string>(type: "varchar(60)", maxLength: 60, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    apellido = table.Column<string>(type: "varchar(60)", maxLength: 60, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    foto_url = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    estado = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    fecha_creacion = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    ultimo_acceso = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    user_name = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    normalized_user_name = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    email = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    normalized_email = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    email_confirmed = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    password_hash = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    security_stamp = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    concurrency_stamp = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    phone_number = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    phone_number_confirmed = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    two_factor_enabled = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    lockout_end = table.Column<DateTimeOffset>(type: "datetime(6)", nullable: true),
-                    lockout_enabled = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    access_failed_count = table.Column<int>(type: "int", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    nombre = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                    apellido = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                    foto_url = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    estado = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    fecha_creacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ultimo_acceso = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    user_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    normalized_user_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    normalized_email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    email_confirmed = table.Column<bool>(type: "boolean", nullable: false),
+                    password_hash = table.Column<string>(type: "text", nullable: true),
+                    security_stamp = table.Column<string>(type: "text", nullable: true),
+                    concurrency_stamp = table.Column<string>(type: "text", nullable: true),
+                    phone_number = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    phone_number_confirmed = table.Column<bool>(type: "boolean", nullable: false),
+                    two_factor_enabled = table.Column<bool>(type: "boolean", nullable: false),
+                    lockout_end = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    lockout_enabled = table.Column<bool>(type: "boolean", nullable: false),
+                    access_failed_count = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_usuario", x => x.id);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "producto",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    sku = table.Column<string>(type: "varchar(40)", maxLength: 40, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    nombre = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    slug = table.Column<string>(type: "varchar(180)", maxLength: 180, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    modelo = table.Column<string>(type: "varchar(80)", maxLength: 80, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    descripcion_corta = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    descripcion = table.Column<string>(type: "varchar(4000)", maxLength: 4000, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    categoria_id = table.Column<int>(type: "int", nullable: false),
-                    marca_id = table.Column<int>(type: "int", nullable: false),
-                    precio = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    precio_oferta = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: true),
-                    precio_costo = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    stock = table.Column<int>(type: "int", nullable: false),
-                    stock_minimo = table.Column<int>(type: "int", nullable: false),
-                    estado = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    destacado = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    es_nuevo = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    garantia_meses = table.Column<int>(type: "int", nullable: false),
-                    fecha_creacion = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    fecha_actualizacion = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    valoracion_promedio = table.Column<decimal>(type: "decimal(3,2)", precision: 3, scale: 2, nullable: false),
-                    total_resenas = table.Column<int>(type: "int", nullable: false),
-                    total_vendidos = table.Column<int>(type: "int", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    sku = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                    nombre = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    slug = table.Column<string>(type: "character varying(180)", maxLength: 180, nullable: false),
+                    modelo = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: true),
+                    descripcion_corta = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: false),
+                    descripcion = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: false),
+                    categoria_id = table.Column<int>(type: "integer", nullable: false),
+                    marca_id = table.Column<int>(type: "integer", nullable: false),
+                    precio = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    precio_oferta = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: true),
+                    precio_costo = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    stock = table.Column<int>(type: "integer", nullable: false),
+                    stock_minimo = table.Column<int>(type: "integer", nullable: false),
+                    estado = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    destacado = table.Column<bool>(type: "boolean", nullable: false),
+                    es_nuevo = table.Column<bool>(type: "boolean", nullable: false),
+                    garantia_meses = table.Column<int>(type: "integer", nullable: false),
+                    fecha_creacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    fecha_actualizacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    valoracion_promedio = table.Column<decimal>(type: "numeric(3,2)", precision: 3, scale: 2, nullable: false),
+                    total_resenas = table.Column<int>(type: "integer", nullable: false),
+                    total_vendidos = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -300,21 +238,20 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "marca",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "permiso",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    rol_id = table.Column<int>(type: "int", nullable: false),
-                    modulo_id = table.Column<int>(type: "int", nullable: false),
-                    puede_leer = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    puede_crear = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    puede_editar = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    puede_eliminar = table.Column<bool>(type: "tinyint(1)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    rol_id = table.Column<int>(type: "integer", nullable: false),
+                    modulo_id = table.Column<int>(type: "integer", nullable: false),
+                    puede_leer = table.Column<bool>(type: "boolean", nullable: false),
+                    puede_crear = table.Column<bool>(type: "boolean", nullable: false),
+                    puede_editar = table.Column<bool>(type: "boolean", nullable: false),
+                    puede_eliminar = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -331,20 +268,17 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "rol",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "rol_claim",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    role_id = table.Column<int>(type: "int", nullable: false),
-                    claim_type = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    claim_value = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4")
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    role_id = table.Column<int>(type: "integer", nullable: false),
+                    claim_type = table.Column<string>(type: "text", nullable: true),
+                    claim_value = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -355,20 +289,19 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "rol",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "carrito",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    usuario_id = table.Column<int>(type: "int", nullable: true),
-                    token_anonimo = table.Column<string>(type: "varchar(36)", maxLength: 36, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    fecha_creacion = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    fecha_actualizacion = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    usuario_id = table.Column<int>(type: "integer", nullable: true),
+                    token_anonimo = table.Column<string>(type: "character varying(36)", maxLength: 36, nullable: true),
+                    codigo_cupon = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: true),
+                    fecha_creacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    fecha_actualizacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -379,22 +312,19 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "configuracion_pc",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    usuario_id = table.Column<int>(type: "int", nullable: false),
-                    nombre = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    notas = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    fecha_creacion = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    fecha_actualizacion = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    usuario_id = table.Column<int>(type: "integer", nullable: false),
+                    nombre = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    notas = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    fecha_creacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    fecha_actualizacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -405,31 +335,23 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "direccion",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    usuario_id = table.Column<int>(type: "int", nullable: false),
-                    alias = table.Column<string>(type: "varchar(40)", maxLength: 40, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    destinatario = table.Column<string>(type: "varchar(120)", maxLength: 120, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    telefono = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    departamento = table.Column<string>(type: "varchar(60)", maxLength: 60, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    ciudad = table.Column<string>(type: "varchar(80)", maxLength: 80, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    direccion_linea = table.Column<string>(type: "varchar(250)", maxLength: 250, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    referencia = table.Column<string>(type: "varchar(250)", maxLength: 250, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    es_predeterminada = table.Column<bool>(type: "tinyint(1)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    usuario_id = table.Column<int>(type: "integer", nullable: false),
+                    alias = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                    destinatario = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: false),
+                    telefono = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    departamento = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                    ciudad = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
+                    direccion_linea = table.Column<string>(type: "character varying(250)", maxLength: 250, nullable: false),
+                    referencia = table.Column<string>(type: "character varying(250)", maxLength: 250, nullable: true),
+                    es_predeterminada = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -440,24 +362,20 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "notificacion",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    usuario_id = table.Column<int>(type: "int", nullable: false),
-                    titulo = table.Column<string>(type: "varchar(120)", maxLength: 120, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    mensaje = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    url = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    leida = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    fecha = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    usuario_id = table.Column<int>(type: "integer", nullable: false),
+                    titulo = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: false),
+                    mensaje = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
+                    url = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    leida = table.Column<bool>(type: "boolean", nullable: false),
+                    fecha = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -468,26 +386,22 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "orden_compra",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    numero = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    proveedor_id = table.Column<int>(type: "int", nullable: false),
-                    fecha = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    estado = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    total = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    notas = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    usuario_id = table.Column<int>(type: "int", nullable: true),
-                    fecha_recepcion = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    numero = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    proveedor_id = table.Column<int>(type: "integer", nullable: false),
+                    fecha = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    estado = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    total = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    notas = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    usuario_id = table.Column<int>(type: "integer", nullable: true),
+                    fecha_recepcion = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -505,45 +419,33 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.SetNull);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "pedido",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    numero = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    usuario_id = table.Column<int>(type: "int", nullable: false),
-                    fecha = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    estado = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    subtotal = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    descuento = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    costo_envio = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    total = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    cupon_id = table.Column<int>(type: "int", nullable: true),
-                    codigo_cupon = table.Column<string>(type: "varchar(40)", maxLength: 40, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    metodo_pago = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    notas = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    envio_destinatario = table.Column<string>(type: "varchar(120)", maxLength: 120, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    envio_telefono = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    envio_departamento = table.Column<string>(type: "varchar(60)", maxLength: 60, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    envio_ciudad = table.Column<string>(type: "varchar(80)", maxLength: 80, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    envio_direccion = table.Column<string>(type: "varchar(250)", maxLength: 250, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    envio_referencia = table.Column<string>(type: "varchar(250)", maxLength: 250, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    fecha_actualizacion = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    numero = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    usuario_id = table.Column<int>(type: "integer", nullable: false),
+                    fecha = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    estado = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    subtotal = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    descuento = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    costo_envio = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    total = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    cupon_id = table.Column<int>(type: "integer", nullable: true),
+                    codigo_cupon = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: true),
+                    metodo_pago = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    notas = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    envio_destinatario = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: false),
+                    envio_telefono = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    envio_departamento = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                    envio_ciudad = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
+                    envio_direccion = table.Column<string>(type: "character varying(250)", maxLength: 250, nullable: false),
+                    envio_referencia = table.Column<string>(type: "character varying(250)", maxLength: 250, nullable: true),
+                    fecha_actualizacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -564,20 +466,17 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "usuario_claim",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    user_id = table.Column<int>(type: "int", nullable: false),
-                    claim_type = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    claim_value = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4")
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    user_id = table.Column<int>(type: "integer", nullable: false),
+                    claim_type = table.Column<string>(type: "text", nullable: true),
+                    claim_value = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -588,20 +487,16 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "usuario_login",
                 columns: table => new
                 {
-                    login_provider = table.Column<string>(type: "varchar(255)", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    provider_key = table.Column<string>(type: "varchar(255)", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    provider_display_name = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    user_id = table.Column<int>(type: "int", nullable: false)
+                    login_provider = table.Column<string>(type: "text", nullable: false),
+                    provider_key = table.Column<string>(type: "text", nullable: false),
+                    provider_display_name = table.Column<string>(type: "text", nullable: true),
+                    user_id = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -612,15 +507,14 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "usuario_rol",
                 columns: table => new
                 {
-                    user_id = table.Column<int>(type: "int", nullable: false),
-                    role_id = table.Column<int>(type: "int", nullable: false)
+                    user_id = table.Column<int>(type: "integer", nullable: false),
+                    role_id = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -637,20 +531,16 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "usuario_token",
                 columns: table => new
                 {
-                    user_id = table.Column<int>(type: "int", nullable: false),
-                    login_provider = table.Column<string>(type: "varchar(255)", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    name = table.Column<string>(type: "varchar(255)", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    value = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4")
+                    user_id = table.Column<int>(type: "integer", nullable: false),
+                    login_provider = table.Column<string>(type: "text", nullable: false),
+                    name = table.Column<string>(type: "text", nullable: false),
+                    value = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -661,16 +551,15 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "favorito",
                 columns: table => new
                 {
-                    usuario_id = table.Column<int>(type: "int", nullable: false),
-                    producto_id = table.Column<int>(type: "int", nullable: false),
-                    fecha = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                    usuario_id = table.Column<int>(type: "integer", nullable: false),
+                    producto_id = table.Column<int>(type: "integer", nullable: false),
+                    fecha = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -687,22 +576,21 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "historial_precio",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    producto_id = table.Column<int>(type: "int", nullable: false),
-                    precio_anterior = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    precio_nuevo = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    precio_oferta_anterior = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: true),
-                    precio_oferta_nuevo = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: true),
-                    usuario_id = table.Column<int>(type: "int", nullable: true),
-                    fecha = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    producto_id = table.Column<int>(type: "integer", nullable: false),
+                    precio_anterior = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    precio_nuevo = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    precio_oferta_anterior = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: true),
+                    precio_oferta_nuevo = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: true),
+                    usuario_id = table.Column<int>(type: "integer", nullable: true),
+                    fecha = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -719,42 +607,35 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.SetNull);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "producto_compatibilidad",
                 columns: table => new
                 {
-                    producto_id = table.Column<int>(type: "int", nullable: false),
-                    socket = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    tipos_memoria = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    factor_forma = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    factores_forma_soportados = table.Column<string>(type: "varchar(80)", maxLength: 80, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    slots_memoria = table.Column<int>(type: "int", nullable: true),
-                    memoria_maxima_gb = table.Column<int>(type: "int", nullable: true),
-                    capacidad_gb = table.Column<int>(type: "int", nullable: true),
-                    modulos = table.Column<int>(type: "int", nullable: true),
-                    velocidad_mhz = table.Column<int>(type: "int", nullable: true),
-                    consumo_w = table.Column<int>(type: "int", nullable: true),
-                    potencia_w = table.Column<int>(type: "int", nullable: true),
-                    fuente_recomendada_w = table.Column<int>(type: "int", nullable: true),
-                    largo_mm = table.Column<int>(type: "int", nullable: true),
-                    largo_gpu_maximo_mm = table.Column<int>(type: "int", nullable: true),
-                    altura_mm = table.Column<int>(type: "int", nullable: true),
-                    altura_cooler_maxima_mm = table.Column<int>(type: "int", nullable: true),
-                    sockets_soportados = table.Column<string>(type: "varchar(120)", maxLength: 120, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    interfaz = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    slots_m2 = table.Column<int>(type: "int", nullable: true),
-                    puertos_sata = table.Column<int>(type: "int", nullable: true),
-                    graficos_integrados = table.Column<bool>(type: "tinyint(1)", nullable: true),
-                    incluye_cooler = table.Column<bool>(type: "tinyint(1)", nullable: true)
+                    producto_id = table.Column<int>(type: "integer", nullable: false),
+                    socket = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    tipos_memoria = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: true),
+                    factor_forma = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    factores_forma_soportados = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: true),
+                    slots_memoria = table.Column<int>(type: "integer", nullable: true),
+                    memoria_maxima_gb = table.Column<int>(type: "integer", nullable: true),
+                    capacidad_gb = table.Column<int>(type: "integer", nullable: true),
+                    modulos = table.Column<int>(type: "integer", nullable: true),
+                    velocidad_mhz = table.Column<int>(type: "integer", nullable: true),
+                    consumo_w = table.Column<int>(type: "integer", nullable: true),
+                    potencia_w = table.Column<int>(type: "integer", nullable: true),
+                    fuente_recomendada_w = table.Column<int>(type: "integer", nullable: true),
+                    largo_mm = table.Column<int>(type: "integer", nullable: true),
+                    largo_gpu_maximo_mm = table.Column<int>(type: "integer", nullable: true),
+                    altura_mm = table.Column<int>(type: "integer", nullable: true),
+                    altura_cooler_maxima_mm = table.Column<int>(type: "integer", nullable: true),
+                    sockets_soportados = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: true),
+                    interfaz = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    slots_m2 = table.Column<int>(type: "integer", nullable: true),
+                    puertos_sata = table.Column<int>(type: "integer", nullable: true),
+                    graficos_integrados = table.Column<bool>(type: "boolean", nullable: true),
+                    incluye_cooler = table.Column<bool>(type: "boolean", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -765,23 +646,19 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "producto",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "producto_especificacion",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    producto_id = table.Column<int>(type: "int", nullable: false),
-                    grupo = table.Column<string>(type: "varchar(60)", maxLength: 60, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    nombre = table.Column<string>(type: "varchar(80)", maxLength: 80, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    valor = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    orden = table.Column<int>(type: "int", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    producto_id = table.Column<int>(type: "integer", nullable: false),
+                    grupo = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                    nombre = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
+                    valor = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: false),
+                    orden = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -792,22 +669,19 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "producto",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "producto_imagen",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    producto_id = table.Column<int>(type: "int", nullable: false),
-                    url = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    texto_alternativo = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    orden = table.Column<int>(type: "int", nullable: false),
-                    es_principal = table.Column<bool>(type: "tinyint(1)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    producto_id = table.Column<int>(type: "integer", nullable: false),
+                    url = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
+                    texto_alternativo = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    orden = table.Column<int>(type: "integer", nullable: false),
+                    es_principal = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -818,26 +692,23 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "producto",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "promocion",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    nombre = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    descripcion = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    porcentaje = table.Column<decimal>(type: "decimal(5,2)", precision: 5, scale: 2, nullable: false),
-                    fecha_inicio = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    fecha_fin = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    activa = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    categoria_id = table.Column<int>(type: "int", nullable: true),
-                    marca_id = table.Column<int>(type: "int", nullable: true),
-                    producto_id = table.Column<int>(type: "int", nullable: true)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    nombre = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    descripcion = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    porcentaje = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: false),
+                    fecha_inicio = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    fecha_fin = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    activa = table.Column<bool>(type: "boolean", nullable: false),
+                    categoria_id = table.Column<int>(type: "integer", nullable: true),
+                    marca_id = table.Column<int>(type: "integer", nullable: true),
+                    producto_id = table.Column<int>(type: "integer", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -862,25 +733,22 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "producto",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "resena",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    producto_id = table.Column<int>(type: "int", nullable: false),
-                    usuario_id = table.Column<int>(type: "int", nullable: false),
-                    calificacion = table.Column<int>(type: "int", nullable: false),
-                    titulo = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    comentario = table.Column<string>(type: "varchar(2000)", maxLength: 2000, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    fecha = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    aprobada = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    compra_verificada = table.Column<bool>(type: "tinyint(1)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    producto_id = table.Column<int>(type: "integer", nullable: false),
+                    usuario_id = table.Column<int>(type: "integer", nullable: false),
+                    calificacion = table.Column<int>(type: "integer", nullable: false),
+                    titulo = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    comentario = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: false),
+                    fecha = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    aprobada = table.Column<bool>(type: "boolean", nullable: false),
+                    compra_verificada = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -898,19 +766,18 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "carrito_item",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    carrito_id = table.Column<int>(type: "int", nullable: false),
-                    producto_id = table.Column<int>(type: "int", nullable: false),
-                    cantidad = table.Column<int>(type: "int", nullable: false),
-                    fecha_agregado = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    carrito_id = table.Column<int>(type: "integer", nullable: false),
+                    producto_id = table.Column<int>(type: "integer", nullable: false),
+                    cantidad = table.Column<int>(type: "integer", nullable: false),
+                    fecha_agregado = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -928,20 +795,18 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "producto",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "configuracion_pc_item",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    configuracion_pc_id = table.Column<int>(type: "int", nullable: false),
-                    tipo = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    producto_id = table.Column<int>(type: "int", nullable: false),
-                    cantidad = table.Column<int>(type: "int", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    configuracion_pc_id = table.Column<int>(type: "integer", nullable: false),
+                    tipo = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    producto_id = table.Column<int>(type: "integer", nullable: false),
+                    cantidad = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -959,19 +824,18 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "producto",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "detalle_orden_compra",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    orden_compra_id = table.Column<int>(type: "int", nullable: false),
-                    producto_id = table.Column<int>(type: "int", nullable: false),
-                    cantidad = table.Column<int>(type: "int", nullable: false),
-                    costo_unitario = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    orden_compra_id = table.Column<int>(type: "integer", nullable: false),
+                    producto_id = table.Column<int>(type: "integer", nullable: false),
+                    cantidad = table.Column<int>(type: "integer", nullable: false),
+                    costo_unitario = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -990,24 +854,21 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "producto",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "detalle_pedido",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    pedido_id = table.Column<int>(type: "int", nullable: false),
-                    producto_id = table.Column<int>(type: "int", nullable: false),
-                    nombre_producto = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    sku = table.Column<string>(type: "varchar(40)", maxLength: 40, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    precio_unitario = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    cantidad = table.Column<int>(type: "int", nullable: false),
-                    subtotal = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    pedido_id = table.Column<int>(type: "integer", nullable: false),
+                    producto_id = table.Column<int>(type: "integer", nullable: false),
+                    nombre_producto = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    sku = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                    precio_unitario = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    cantidad = table.Column<int>(type: "integer", nullable: false),
+                    subtotal = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -1026,26 +887,23 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "producto",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "movimiento_inventario",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    producto_id = table.Column<int>(type: "int", nullable: false),
-                    tipo = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    cantidad = table.Column<int>(type: "int", nullable: false),
-                    stock_resultante = table.Column<int>(type: "int", nullable: false),
-                    motivo = table.Column<string>(type: "varchar(250)", maxLength: 250, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    pedido_id = table.Column<int>(type: "int", nullable: true),
-                    orden_compra_id = table.Column<int>(type: "int", nullable: true),
-                    usuario_id = table.Column<int>(type: "int", nullable: true),
-                    fecha = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    producto_id = table.Column<int>(type: "integer", nullable: false),
+                    tipo = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    cantidad = table.Column<int>(type: "integer", nullable: false),
+                    stock_resultante = table.Column<int>(type: "integer", nullable: false),
+                    motivo = table.Column<string>(type: "character varying(250)", maxLength: 250, nullable: false),
+                    pedido_id = table.Column<int>(type: "integer", nullable: true),
+                    orden_compra_id = table.Column<int>(type: "integer", nullable: true),
+                    usuario_id = table.Column<int>(type: "integer", nullable: true),
+                    fecha = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -1075,26 +933,22 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.SetNull);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "pago",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    pedido_id = table.Column<int>(type: "int", nullable: false),
-                    metodo = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    estado = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    monto = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
-                    referencia = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    fecha = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    fecha_confirmacion = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    confirmado_por_id = table.Column<int>(type: "int", nullable: true)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    pedido_id = table.Column<int>(type: "integer", nullable: false),
+                    metodo = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    estado = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    monto = table.Column<decimal>(type: "numeric(12,2)", precision: 12, scale: 2, nullable: false),
+                    referencia = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    fecha = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    fecha_confirmacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    confirmado_por_id = table.Column<int>(type: "integer", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -1112,22 +966,19 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.SetNull);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "pedido_estado_historial",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    pedido_id = table.Column<int>(type: "int", nullable: false),
-                    estado = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    comentario = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    usuario_id = table.Column<int>(type: "int", nullable: true),
-                    fecha = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    pedido_id = table.Column<int>(type: "integer", nullable: false),
+                    estado = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    comentario = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    usuario_id = table.Column<int>(type: "integer", nullable: true),
+                    fecha = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -1144,8 +995,7 @@ namespace LlamitasStore.Data.Migraciones
                         principalTable: "usuario",
                         principalColumn: "id",
                         onDelete: ReferentialAction.SetNull);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateIndex(
                 name: "IX_carrito_token_anonimo",
