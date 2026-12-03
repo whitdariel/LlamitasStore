@@ -17,7 +17,7 @@ El proyecto busca optimizar el manejo de la información, mantener un mejor cont
 - **Inventario:** control de entradas y disponibilidad de productos.
 - **Ventas:** registro y administración de operaciones de venta.
 - **Detalle de ventas:** control de productos, cantidades y precios por operación.
-- **Automatización:** actualización del stock mediante triggers de base de datos.
+- **Control de stock:** descuento y devolución automáticos al vender o cancelar, con historial de movimientos.
 
 ## 🛠️ Tecnologías utilizadas
 
@@ -57,22 +57,21 @@ La estructura de la base de datos está diseñada siguiendo las tres formas norm
 - Establecer relaciones mediante claves primarias y foráneas.
 - Mejorar la integridad y consistencia de los registros.
 
-## ⚙️ Automatización de la base de datos
+## ⚙️ Control de stock e integridad
 
-El proyecto contempla mecanismos para automatizar determinadas operaciones:
+El stock se actualiza desde la aplicación, dentro de transacciones, y cada cambio queda registrado:
 
-**Triggers:**
-- Descontar automáticamente el stock cuando se registra un detalle de venta.
-- Incrementar el stock cuando se completa un ingreso de inventario.
+- **Ventas:** al confirmar un pedido se descuenta el stock y se registra un movimiento de inventario de tipo *Salida*.
+- **Cancelaciones:** si un pedido se cancela, el stock se devuelve con un movimiento de tipo *Devolución*.
+- **Historial:** la tabla `movimiento_inventario` guarda cada entrada y salida con el stock resultante, el motivo y el usuario.
 
-**Procedimiento almacenado:**
-- Consultar productos que presentan niveles bajos de stock.
+La base de datos también protege la información con reglas propias:
 
-**Consultas SQL:**
-- `COUNT()` para contar registros.
-- `AVG()` para calcular promedios.
-- `GROUP BY` para agrupar información.
-- `LIMIT` para limitar resultados.
+- **Restricciones CHECK:** precios, stock y cantidades nunca negativos; fechas de cupones y promociones coherentes; calificaciones de 1 a 5.
+- **Índices únicos:** SKU, slugs, números de pedido y códigos de cupón no se repiten.
+- **Claves foráneas:** mantienen las relaciones entre productos, pedidos, usuarios, etc.
+
+> El script de la base anterior en MySQL (con triggers y un procedimiento almacenado) se conserva como referencia en `docs/legacy/`.
 
 ## 💻 Requisitos previos
 
