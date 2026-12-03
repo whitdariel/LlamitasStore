@@ -3,6 +3,17 @@ using LlamitasStore.Models.Entities;
 
 namespace LlamitasStore.ViewModels;
 
+/// <summary>
+/// Casilla obligatoria (p. ej. aceptar la política de privacidad). Reemplaza al truco [Range(typeof(bool), "true", "true")],
+/// que la validación de jQuery evalúa como rango numérico y rechaza SIEMPRE, aunque la casilla esté marcada.
+/// La comprobación real se hace en el servidor; el navegador ya exige la casilla con el atributo "required".
+/// </summary>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class DebeSerVerdaderoAttribute : ValidationAttribute
+{
+    public override bool IsValid(object? value) => value is true;
+}
+
 public static class Mensajes
 {
     public const string Requerido = "Este campo es obligatorio.";
@@ -52,7 +63,7 @@ public class RegistroVm
     [Display(Name = "Repite la contraseña")]
     public string ConfirmarPassword { get; set; } = string.Empty;
 
-    [Range(typeof(bool), "true", "true", ErrorMessage = "Debes aceptar la política de privacidad.")]
+    [DebeSerVerdadero(ErrorMessage = "Debes aceptar la política de privacidad.")]
     [Display(Name = "Acepto la política de privacidad")]
     public bool AceptaPrivacidad { get; set; }
 

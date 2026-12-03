@@ -1,0 +1,173 @@
+@model InventarioController.DetalleVm
+@{
+    var p = Model.Producto;
+    var e = Model.Edicion;
+    ViewData["Title"] = p.Nombre;
+    ViewData["SeccionAdmin"] = "inventario";
+    var esAdmin = User.IsInRole(Roles.Administrador);
+    var img = p.Imagenes.OrderByDescending(i => i.EsPrincipal).ThenBy(i => i.Orden).FirstOrDefault();
+}
+
+<p class="mb-3"><a href="/admin/inventario">← Volver al inventario</a></p>
+
+<div class="row g-4">
+    <div class="col-xl-5 d-grid gap-4 align-content-start">
+        <section class="ls-panel">
+            <div class="d-flex gap-3 align-items-center">
+                @if (img is not null) { <img src="@img.Url" alt="" width="96" height="72" class="rounded-3 ls-miniatura-fondo" /> }
+                <div>
+                    <p class="mb-0 small text-body-secondary">@p.Sku · @p.Marca.Nombre · @p.Categoria.Nombre</p>
+                    <p class="ls-kpi-valor mb-0">@p.Stock <span class="fs-6 text-body-secondary">en stock</span></p>
+                    <p class="small mb-0 text-body-secondary">Mínimo: @p.StockMinimo · Vendidos: @p.TotalVendidos</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="ls-panel" aria-labelledby="t-stock">
+            <h2 class="ls-filtro-titulo" id="t-stock">Movimiento de stock</h2>
+            <form method="post" action="/admin/inventario/@p.Id/stock" asp-antiforgery="true" class="d-grid gap-2">
+                <div class="d-grid gap-2">
+                    <label class="ls-opcion-radio">
+                        <input type="radio" class="form-check-input" name="tipo" value="entrada" checked />
+                        <span><strong>Entrada de mercadería</strong><span class="d-block small text-body-secondary">Suma unidades al stock actual.</span></span>
+                    </label>
+                    <label class="ls-opcion-radio">
+                        <input type="radio" class="form-check-input" name="tipo" value="ajuste" />
+                        <span><strong>Corrección por conteo</strong><span class="d-block small text-body-secondary">Escribe el stock real contado (mermas, errores).</span></span>
+                    </label>
+                </div>
+                <label for="cantidad" class="form-label mb-0">Cantidad / stock contado</label>
+                <input id="cantidad" name="cantidad" type="number" min="0" max="100000" class="form-control ls-campo-corto" required />
+                <label for="motivo" class="form-label mb-0">Motivo</label>
+                <input id="motivo" name="motivo" class="form-control" maxlength="250" required placeholder="Ej.: Compra a proveedor, factura 123" />
+                <button type="submit" class="btn btn-primary">Registrar movimiento</button>
+            </form>
+        </section>
+
+        @if (esAdmin)
+        {
+            <section class="ls-panel" aria-labelledby="t-img">
+                <h2 class="ls-filtro-titulo" id="t-img">Imágenes (@p.Imagenes.Count)</h2>
+                <form method="post" action="/admin/inventario/@p.Id/imagen" enctype="multipart/form-data" asp-antiforgery="true" class="d-grid gap-2">
+                    <label for="imagen" class="form-label mb-0">Subir imagen (JPG, PNG o WEBP, máx. 5 MB)</label>
+                    <input id="imagen" name="imagen" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" required />
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="principal" name="principal" value="true" />
+                        <label class="form-check-label" for="principal">Usar como imagen principal</label>
+                    </div>
+                    <button type="submit" class="btn btn-outline-secondary">Subir imagen</button>
+                </form>
+            </section>
+        }
+    </div>
+
+    <div class="col-xl-7">
+        <section class="ls-panel" aria-labelledby="t-datos">
+            <h2 class="ls-filtro-titulo" id="t-datos">Datos y precios</h2>
+            @if (!esAdmin)
+            {
+                <p class="small text-body-secondary">Solo el administrador puede cambiar precios y estado.</p>
+            }
+            <form method="post" action="/admin/inventario/@p.Id" asp-antiforgery="true" novalidate>
+                <fieldset disabled="@(!esAdmin)" class="d-grid gap-3">
+                    <div asp-validation-summary="All" class="ls-errores" role="alert"></div>
+                    <div>
+                        <label for="Nombre" class="form-label">Nombre</label>
+                        <input id="Nombre" name="Nombre" value="@e.Nombre" class="form-control" maxlength="150" required />
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-sm-4">
+                            <label for="Precio" class="form-label">Precio (Bs.)</label>
+                            <input id="Precio" name="Precio" value="@e.Precio" class="form-control" inputmode="decimal" required />
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="PrecioOferta" class="form-label">Precio oferta</label>
+                            <input id="PrecioOferta" name="PrecioOferta" value="@e.PrecioOferta" class="form-control" inputmode="decimal" placeholder="Sin oferta" />
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="PrecioCosto" class="form-label">Costo</label>
+                            <input id="PrecioCosto" name="PrecioCosto" value="@e.PrecioCosto" class="form-control" inputmode="decimal" />
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-sm-4">
+                            <label for="StockMinimo" class="form-label">Stock mínimo</label>
+                            <input id="StockMinimo" name="StockMinimo" value="@e.StockMinimo" type="number" min="0" class="form-control" />
+                        </div>
+                        <div class="col-sm-8">
+                            <label for="Estado" class="form-label">Estado</label>
+                            <select id="Estado" name="Estado" class="form-select">
+                                @foreach (var (valor, texto) in new[] { (EstadoProducto.Activo, "Activo (se vende)"), (EstadoProducto.Inactivo, "Inactivo (oculto en la tienda)"), (EstadoProducto.Descontinuado, "Descontinuado (visible, no se vende)") })
+                                {
+                                    <option value="@valor" selected="@(e.Estado == valor)">@texto</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="Destacado" name="Destacado" value="true" checked="@e.Destacado" />
+                            <label class="form-check-label" for="Destacado">Destacado</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="EsNuevo" name="EsNuevo" value="true" checked="@e.EsNuevo" />
+                            <label class="form-check-label" for="EsNuevo">Nuevo</label>
+                        </div>
+                    </div>
+                    @if (esAdmin) { <div><button type="submit" class="btn btn-primary">Guardar cambios</button></div> }
+                </fieldset>
+            </form>
+        </section>
+    </div>
+
+    <section class="col-12" aria-labelledby="t-movs">
+        <div class="ls-panel">
+            <h2 class="ls-filtro-titulo" id="t-movs">Últimos movimientos</h2>
+            @if (Model.Movimientos.Count == 0)
+            {
+                <p class="small text-body-secondary mb-0">Sin movimientos registrados.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="ls-tabla">
+                        <thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col" class="num">Cantidad</th><th scope="col" class="num">Stock</th><th scope="col">Motivo</th><th scope="col">Usuario</th></tr></thead>
+                        <tbody>
+                            @foreach (var m in Model.Movimientos)
+                            {
+                                <tr>
+                                    <td class="text-nowrap">@m.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@m.Tipo</td>
+                                    <td class="num">@(m.Cantidad > 0 ? "+" : "")@m.Cantidad</td>
+                                    <td class="num">@m.StockResultante</td>
+                                    <td>@m.Motivo</td>
+                                    <td class="small">@(m.Usuario is null ? "Sistema" : m.Usuario.Nombre + " " + m.Usuario.Apellido)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            @if (Model.Precios.Count > 0)
+            {
+                <h3 class="ls-filtro-titulo mt-4">Cambios de precio</h3>
+                <div class="table-responsive">
+                    <table class="ls-tabla">
+                        <thead><tr><th scope="col">Fecha</th><th scope="col" class="num">Precio</th><th scope="col" class="num">Oferta</th><th scope="col">Usuario</th></tr></thead>
+                        <tbody>
+                            @foreach (var h in Model.Precios)
+                            {
+                                <tr>
+                                    <td class="text-nowrap">@h.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="num">@Tienda.Dinero(h.PrecioAnterior) → @Tienda.Dinero(h.PrecioNuevo)</td>
+                                    <td class="num">@(h.PrecioOfertaAnterior is null ? "—" : Tienda.Dinero(h.PrecioOfertaAnterior.Value)) → @(h.PrecioOfertaNuevo is null ? "—" : Tienda.Dinero(h.PrecioOfertaNuevo.Value))</td>
+                                    <td class="small">@(h.Usuario is null ? "—" : h.Usuario.Nombre)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+</div>

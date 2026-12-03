@@ -1,0 +1,88 @@
+@model InventarioController.ListaInventarioVm
+@{
+    ViewData["Title"] = "Inventario";
+    ViewData["SeccionAdmin"] = "inventario";
+    string Url(string filtro, int pagina = 1) =>
+        $"/admin/inventario?filtro={filtro}&pagina={pagina}" + (string.IsNullOrEmpty(Model.Q) ? "" : $"&q={Uri.EscapeDataString(Model.Q)}");
+}
+
+<div class="ls-kpis mb-4">
+    <a class="ls-kpi text-decoration-none" href="@Url("agotado")">
+        <p class="ls-kpi-etiqueta">Agotados</p>
+        <p class="ls-kpi-valor">@Model.Agotados</p>
+        <p class="ls-kpi-delta">Productos activos sin stock</p>
+    </a>
+    <a class="ls-kpi text-decoration-none" href="@Url("bajo")">
+        <p class="ls-kpi-etiqueta">Stock bajo</p>
+        <p class="ls-kpi-valor">@Model.StockBajo</p>
+        <p class="ls-kpi-delta">En o bajo su stock mínimo</p>
+    </a>
+</div>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <nav class="ls-periodos" aria-label="Filtro">
+        @foreach (var (valor, texto) in new[] { ("todos", "Todos"), ("bajo", "Stock bajo"), ("agotado", "Agotados"), ("inactivos", "Inactivos") })
+        {
+            <a href="@Url(valor)" aria-current="@(valor == Model.Filtro ? "page" : null)">@texto</a>
+        }
+    </nav>
+    <form method="get" action="/admin/inventario" class="d-flex gap-2" role="search">
+        <input type="hidden" name="filtro" value="@Model.Filtro" />
+        <label for="q" class="visually-hidden">Buscar producto</label>
+        <input id="q" name="q" value="@Model.Q" class="form-control form-control-sm" placeholder="Nombre, SKU o marca" maxlength="80" />
+        <button class="btn btn-outline-secondary btn-sm" type="submit">Buscar</button>
+    </form>
+    @if (User.IsInRole(Roles.Administrador))
+    {
+        <a class="btn btn-primary btn-sm" href="/admin/inventario/nuevo">+ Nuevo producto</a>
+    }
+</div>
+
+<section class="ls-panel">
+    <p class="small text-body-secondary">@Model.Total producto(s)</p>
+    @if (Model.Filas.Count == 0)
+    {
+        <p class="text-body-secondary mb-0">No hay productos con ese filtro.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="ls-tabla">
+                <thead>
+                    <tr><th scope="col">Producto</th><th scope="col">Categoría</th><th scope="col" class="num">Precio</th>
+                        <th scope="col" class="num">Stock</th><th scope="col">Estado</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Filas)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (p.Imagen is not null) { <img src="@p.Imagen" alt="" width="48" height="36" class="rounded-2 ls-miniatura-fondo ls-miniatura-chica" /> }
+                                    <span><strong>@p.Nombre</strong><br /><small class="text-body-secondary">@p.Sku · @p.Marca</small></span>
+                                </div>
+                            </td>
+                            <td>@p.Categoria</td>
+                            <td class="num">@Tienda.Dinero(p.Precio)@if (p.PrecioOferta is not null) { <br /><small class="text-body-secondary">Oferta @Tienda.Dinero(p.PrecioOferta.Value)</small> }</td>
+                            <td class="num">
+                                <strong>@p.Stock</strong>
+                                @if (p.Estado == EstadoProducto.Activo && p.Stock == 0) { <br /><span class="ls-estado ls-estado-rechazado">Agotado</span> }
+                                else if (p.Estado == EstadoProducto.Activo && p.Stock <= p.StockMinimo) { <br /><span class="ls-estado ls-estado-pendiente">Bajo</span> }
+                            </td>
+                            <td>@p.Estado</td>
+                            <td class="text-end"><a class="btn btn-outline-secondary btn-sm" href="/admin/inventario/@p.Id">Editar</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.TotalPaginas > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Páginas">
+                <a class="btn btn-outline-secondary btn-sm @(Model.Pagina == 1 ? "disabled" : "")" href="@Url(Model.Filtro, Model.Pagina - 1)">Anterior</a>
+                <span class="small text-body-secondary">Página @Model.Pagina de @Model.TotalPaginas</span>
+                <a class="btn btn-outline-secondary btn-sm @(Model.Pagina == Model.TotalPaginas ? "disabled" : "")" href="@Url(Model.Filtro, Model.Pagina + 1)">Siguiente</a>
+            </nav>
+        }
+    }
+</section>

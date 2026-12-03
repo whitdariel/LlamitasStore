@@ -12,7 +12,8 @@
     }
     <meta property="og:site_name" content="@Tienda.NombreTienda" />
     <meta property="og:title" content="@ViewData["Title"]" />
-    <link rel="icon" href="~/images/llamita-mark.svg" type="image/svg+xml" />
+    <link rel="icon" href="~/images/llamitas-icono.png" type="image/png" />
+    <link rel="apple-touch-icon" href="~/images/llamitas-icono.png" />
     <link rel="preload" href="~/fonts/outfit/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script src="~/js/tema.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -55,7 +56,7 @@
             </button>
 
             <a class="ls-logo" asp-controller="Home" asp-action="Index" aria-label="@Tienda.NombreTienda, inicio">
-                <img src="~/images/llamita-mark.svg" asp-append-version="true" alt="" width="40" height="40" />
+                <img src="~/images/llamitas-icono.png" asp-append-version="true" alt="" width="44" height="44" class="ls-logo-icono" />
                 <span>@Tienda.NombreTienda</span>
             </a>
 
@@ -131,9 +132,8 @@
         <div class="ls-contenedor py-5">
             <div class="row g-4">
                 <div class="col-lg-4">
-                    <a class="ls-logo mb-3" asp-controller="Home" asp-action="Index">
-                        <img src="~/images/llamita-mark.svg" asp-append-version="true" alt="" width="40" height="40" />
-                        <span>@Tienda.NombreTienda</span>
+                    <a class="d-inline-block mb-3" asp-controller="Home" asp-action="Index" aria-label="@Tienda.NombreTienda, inicio">
+                        <img src="~/images/llamitas-banner.png" asp-append-version="true" alt="@Tienda.NombreTienda" width="300" height="116" class="ls-logo-banner" />
                     </a>
                     <p class="mb-3">Componentes de computadora, hardware y periféricos gaming con especificaciones técnicas detalladas.</p>
                     <ul>

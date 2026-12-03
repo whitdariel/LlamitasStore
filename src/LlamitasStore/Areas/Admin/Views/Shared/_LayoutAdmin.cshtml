@@ -1,41 +1,69 @@
 @{
-    Layout = "_Layout";
+    Layout = null;
     var actual = ViewData["SeccionAdmin"] as string ?? "";
     var esAdmin = User.IsInRole(Roles.Administrador);
     var menu = new List<(string Clave, string Url, string Icono, string Texto)>();
     if (esAdmin) menu.Add(("resumen", "/admin/resumen", "tendencia", "Resumen de ventas"));
+    menu.Add(("inventario", "/admin/inventario", "caja", "Inventario"));
     menu.Add(("pagos", "/admin/pagos", "pago", "Pagos por revisar"));
     if (esAdmin) menu.Add(("configuracion", "/admin/configuracion-pagos", "escudo", "Configuración de pagos"));
 }
-<div class="ls-contenedor ls-cabecera-pagina">
-    <nav aria-label="Ruta de navegación">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="/">Inicio</a></li>
-            <li class="breadcrumb-item"><a href="/admin">Administración</a></li>
-            <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
-        </ol>
-    </nav>
-    <div class="row g-4">
-        <aside class="col-lg-3">
-            <nav class="ls-panel ls-menu-cuenta" aria-label="Administración">
-                <ul class="list-unstyled mb-0">
-                    @foreach (var (clave, url, icono, texto) in menu)
-                    {
-                        <li>
-                            <a class="ls-filtro-enlace @(clave == actual ? "activo" : "")" href="@url" aria-current="@(clave == actual ? "page" : null)">
-                                <span><svg class="ls-icono me-2" aria-hidden="true"><use href="/images/iconos.svg#@icono"></use></svg>@texto</span>
-                            </a>
-                        </li>
-                    }
-                </ul>
-            </nav>
-        </aside>
-        <div class="col-lg-9">
-            <h1 class="ls-titulo-seccion mb-4">@ViewData["Title"]</h1>
-            @RenderBody()
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@ViewData["Title"] · Panel · @Tienda.NombreTienda</title>
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="~/images/llamitas-icono.png" type="image/png" />
+    <script src="~/js/tema.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/llamitas.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="visually-hidden-focusable btn btn-primary position-absolute m-2" href="#contenido">Saltar al contenido</a>
+    <header class="border-bottom py-2">
+        <div class="ls-contenedor d-flex align-items-center justify-content-between gap-3">
+            <a href="/admin" class="d-flex align-items-center gap-2 text-decoration-none">
+                <img src="~/images/llamitas-icono.png" alt="" class="ls-logo-icono" />
+                <strong>Panel de administración</strong>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="small text-body-secondary d-none d-sm-inline">@User.Identity?.Name</span>
+                <a class="btn btn-outline-secondary btn-sm" href="/cuenta/seguridad">Seguridad</a>
+                <form method="post" action="/cuenta/logout" asp-antiforgery="true" class="m-0">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
+                </form>
+            </div>
         </div>
-    </div>
-</div>
-
-@section Head { @RenderSection("Head", required: false) }
-@section Scripts { @RenderSection("Scripts", required: false) }
+    </header>
+    <main id="contenido" class="ls-contenedor py-4">
+        <partial name="_Mensajes" />
+        <div class="row g-4">
+            <aside class="col-lg-3">
+                <nav class="ls-panel ls-menu-cuenta" aria-label="Administración">
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var (clave, url, icono, texto) in menu)
+                        {
+                            <li>
+                                <a class="ls-filtro-enlace @(clave == actual ? "activo" : "")" href="@url" aria-current="@(clave == actual ? "page" : null)">
+                                    <span><svg class="ls-icono me-2" aria-hidden="true"><use href="/images/iconos.svg#@icono"></use></svg>@texto</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </aside>
+            <div class="col-lg-9">
+                <h1 class="ls-titulo-seccion mb-4">@ViewData["Title"]</h1>
+                @RenderBody()
+            </div>
+        </div>
+    </main>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

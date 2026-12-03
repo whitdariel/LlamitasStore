@@ -1,0 +1,112 @@
+@model InventarioController.NuevoVm
+@{
+    var d = Model.Datos;
+    ViewData["Title"] = "Nuevo producto";
+    ViewData["SeccionAdmin"] = "inventario";
+}
+
+<p class="mb-3"><a href="/admin/inventario">← Volver al inventario</a></p>
+
+<section class="ls-panel">
+    <form method="post" action="/admin/inventario/nuevo" enctype="multipart/form-data" asp-antiforgery="true" novalidate class="d-grid gap-3">
+        <div asp-validation-summary="All" class="ls-errores" role="alert"></div>
+
+        <div class="row g-2">
+            <div class="col-sm-8">
+                <label for="Nombre" class="form-label">Nombre</label>
+                <input id="Nombre" name="Nombre" value="@d.Nombre" class="form-control" maxlength="150" required />
+            </div>
+            <div class="col-sm-4">
+                <label for="Sku" class="form-label">SKU (código único)</label>
+                <input id="Sku" name="Sku" value="@d.Sku" class="form-control" maxlength="40" required placeholder="Ej.: GPU-RTX4060-MSI" />
+            </div>
+        </div>
+
+        <div class="row g-2">
+            <div class="col-sm-4">
+                <label for="CategoriaId" class="form-label">Categoría</label>
+                <select id="CategoriaId" name="CategoriaId" class="form-select" required>
+                    <option value="0">Elige…</option>
+                    @foreach (var c in Model.Categorias) { <option value="@c.Id" selected="@(c.Id == d.CategoriaId)">@c.Nombre</option> }
+                </select>
+            </div>
+            <div class="col-sm-4">
+                <label for="MarcaId" class="form-label">Marca</label>
+                <select id="MarcaId" name="MarcaId" class="form-select" required>
+                    <option value="0">Elige…</option>
+                    @foreach (var m in Model.Marcas) { <option value="@m.Id" selected="@(m.Id == d.MarcaId)">@m.Nombre</option> }
+                </select>
+            </div>
+            <div class="col-sm-4">
+                <label for="Modelo" class="form-label">Modelo (opcional)</label>
+                <input id="Modelo" name="Modelo" value="@d.Modelo" class="form-control" maxlength="80" />
+            </div>
+        </div>
+
+        <div>
+            <label for="DescripcionCorta" class="form-label">Descripción corta</label>
+            <input id="DescripcionCorta" name="DescripcionCorta" value="@d.DescripcionCorta" class="form-control" maxlength="300" required placeholder="Se ve en el catálogo" />
+        </div>
+        <div>
+            <label for="Descripcion" class="form-label">Descripción completa (opcional)</label>
+            <textarea id="Descripcion" name="Descripcion" class="form-control" rows="4" maxlength="4000">@d.Descripcion</textarea>
+        </div>
+
+        <div class="row g-2">
+            <div class="col-sm-4">
+                <label for="Precio" class="form-label">Precio (Bs.)</label>
+                <input id="Precio" name="Precio" value="@d.Precio" class="form-control" inputmode="decimal" required />
+            </div>
+            <div class="col-sm-4">
+                <label for="PrecioOferta" class="form-label">Precio oferta</label>
+                <input id="PrecioOferta" name="PrecioOferta" value="@d.PrecioOferta" class="form-control" inputmode="decimal" placeholder="Sin oferta" />
+            </div>
+            <div class="col-sm-4">
+                <label for="PrecioCosto" class="form-label">Costo</label>
+                <input id="PrecioCosto" name="PrecioCosto" value="@d.PrecioCosto" class="form-control" inputmode="decimal" />
+            </div>
+        </div>
+
+        <div class="row g-2">
+            <div class="col-sm-3">
+                <label for="Stock" class="form-label">Stock inicial</label>
+                <input id="Stock" name="Stock" value="@d.Stock" type="number" min="0" max="100000" class="form-control" />
+            </div>
+            <div class="col-sm-3">
+                <label for="StockMinimo" class="form-label">Stock mínimo</label>
+                <input id="StockMinimo" name="StockMinimo" value="@d.StockMinimo" type="number" min="0" class="form-control" />
+            </div>
+            <div class="col-sm-3">
+                <label for="GarantiaMeses" class="form-label">Garantía (meses)</label>
+                <input id="GarantiaMeses" name="GarantiaMeses" value="@d.GarantiaMeses" type="number" min="0" max="120" class="form-control" />
+            </div>
+            <div class="col-sm-3">
+                <label for="Estado" class="form-label">Estado</label>
+                <select id="Estado" name="Estado" class="form-select">
+                    @foreach (var (valor, texto) in new[] { (EstadoProducto.Activo, "Activo"), (EstadoProducto.Inactivo, "Inactivo"), (EstadoProducto.Descontinuado, "Descontinuado") })
+                    {
+                        <option value="@valor" selected="@(d.Estado == valor)">@texto</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <label for="Imagen" class="form-label">Imagen principal (JPG, PNG o WEBP, máx. 5 MB)</label>
+            <input id="Imagen" name="Imagen" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+        </div>
+
+        <div class="d-flex gap-4">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="Destacado" name="Destacado" value="true" checked="@d.Destacado" />
+                <label class="form-check-label" for="Destacado">Destacado</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="EsNuevo" name="EsNuevo" value="true" checked="@d.EsNuevo" />
+                <label class="form-check-label" for="EsNuevo">Nuevo</label>
+            </div>
+        </div>
+
+        <div><button type="submit" class="btn btn-primary">Crear producto</button></div>
+    </form>
+</section>

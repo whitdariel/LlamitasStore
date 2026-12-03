@@ -903,3 +903,10 @@ address { font-style: normal; line-height: 1.6; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .ls-revelar { opacity: 1; transform: none; }
 }
+
+/* Logo de marca */
+.ls-logo-icono { border-radius: var(--r-sm); object-fit: cover; }
+.ls-logo-banner { width: min(300px, 100%); height: auto; border-radius: var(--r-md); display: block; }
+.ls-hero-visual img.ls-hero-banner { width: min(100%, 34rem); border-radius: var(--r-lg); }
+.ls-banner-arte img.ls-banner-icono { width: 9rem; transform: none; border-radius: var(--r-lg); }
+.ls-auth-llama.ls-auth-banner { width: min(100%, 24rem); border-radius: var(--r-md); }

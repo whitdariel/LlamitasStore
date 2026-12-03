@@ -1,5 +1,7 @@
 @{
-    Layout = "_Layout";
+    // El personal (admin/vendedor) no ve la tienda: sus páginas de cuenta (seguridad) van dentro del panel.
+    var esPersonal = User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Vendedor);
+    Layout = esPersonal ? "/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml" : "_Layout";
     var actual = ViewData["SeccionCuenta"] as string ?? "";
     (string Clave, string Url, string Icono, string Texto)[] menu =
     [
@@ -11,6 +13,12 @@
         ("seguridad", "/cuenta/seguridad", "candado", "Seguridad")
     ];
 }
+@if (esPersonal)
+{
+    @RenderBody()
+}
+else
+{
 <div class="ls-contenedor ls-cabecera-pagina">
     <nav aria-label="Ruta de navegación">
         <ol class="breadcrumb">
@@ -50,6 +58,7 @@
         </div>
     </div>
 </div>
+}
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

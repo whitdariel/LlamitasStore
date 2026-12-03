@@ -86,6 +86,7 @@ builder.Services.AddControllersWithViews(o =>
 {
     // Todo POST/PUT/DELETE exige token CSRF aunque se olvide el atributo.
     o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    o.Filters.Add<TokenVencidoFiltro>();
 });
 builder.Services.AddAntiforgery(o =>
 {
@@ -189,10 +190,19 @@ else
 app.UseStatusCodePagesWithReExecute("/error/{0}");
 app.UseHttpsRedirection();
 app.UseCabecerasSeguridad();
+// Imágenes de productos subidas desde el panel (MapStaticAssets solo sirve lo que existía al compilar).
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(
+        Directory.CreateDirectory(Path.Combine(app.Environment.WebRootPath, "uploads")).FullName),
+    RequestPath = "/uploads",
+    ServeUnknownFileTypes = false
+});
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UsePersonalAlPanel();
 
 app.MapStaticAssets();
 
