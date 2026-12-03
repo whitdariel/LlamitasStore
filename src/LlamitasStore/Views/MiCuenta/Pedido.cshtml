@@ -66,15 +66,13 @@
             </address>
             <p class="mb-0 small">@TextosPedido.Metodo(Model.MetodoPago)
                 @if (pago is not null) { <text> · Pago: <strong>@TextosPedido.Pago(pago.Estado)</strong></text> }
-                @if (pago?.Referencia is not null) { <text> · Comprobante @pago.Referencia</text> }
+                @if (pago?.Referencia is not null) { <text> · Operación @pago.Referencia</text> }
             </p>
             @if (!string.IsNullOrEmpty(Model.Notas)) { <p class="small text-body-secondary mt-2 mb-0">Notas: @Model.Notas</p> }
-            @if (Model.MetodoPago == MetodoPago.Transferencia && pago?.Estado == EstadoPago.Pendiente && !cancelado)
+            @if (ViewData["EstadoPago"] is EstadoPagoVm estadoPago && !cancelado)
             {
-                <div class="ls-instrucciones mt-3">
-                    <p class="ls-filtro-titulo mb-1">Datos para transferir</p>
-                    <p class="small mb-0 ls-texto-largo">@ViewData["Instrucciones"]</p>
-                </div>
+                ViewData["VolverA"] = "cuenta";
+                <div class="mt-3"><partial name="_EstadoPago" model="estadoPago" view-data="ViewData" /></div>
             }
         </section>
         <section class="ls-panel" aria-labelledby="titulo-historial">

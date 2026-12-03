@@ -22,9 +22,10 @@ public enum TipoMovimiento { Entrada = 1, Salida = 2, Ajuste = 3, Devolucion = 4
 
 public enum EstadoPedido { Pendiente = 1, Confirmado = 2, EnPreparacion = 3, Enviado = 4, Entregado = 5, Cancelado = 6 }
 
-public enum MetodoPago { ContraEntrega = 1, Transferencia = 2 }
+public enum MetodoPago { ContraEntrega = 1, Transferencia = 2, Tarjeta = 3, Qr = 4, Cripto = 5 }
 
-public enum EstadoPago { Pendiente = 1, Confirmado = 2, Rechazado = 3, Reembolsado = 4 }
+/// <summary>EnRevision: el cliente subió un comprobante (QR o transferencia) y el personal debe verificarlo.</summary>
+public enum EstadoPago { Pendiente = 1, Confirmado = 2, Rechazado = 3, Reembolsado = 4, EnRevision = 5 }
 
 public enum TipoDescuento { Porcentaje = 1, MontoFijo = 2 }
 

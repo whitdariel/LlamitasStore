@@ -55,7 +55,22 @@ public class CheckoutVm
     public string? Notas { get; set; }
 }
 
-public record CheckoutPaginaVm(CarritoVista Carrito, IReadOnlyList<Direccion> Direcciones, CheckoutVm Formulario, string InstruccionesTransferencia);
+public record CheckoutPaginaVm(CarritoVista Carrito, IReadOnlyList<Direccion> Direcciones, CheckoutVm Formulario, string InstruccionesTransferencia,
+    IReadOnlySet<MetodoPago> MetodosDisponibles, IReadOnlySet<MetodoPago> MetodosEnPrueba, int MinutosPagoEnLinea);
+
+/// <summary>Datos para mostrar el estado del pago de un pedido (confirmación y detalle en Mi cuenta).</summary>
+public record EstadoPagoVm(Pedido Pedido, Pago? Pago, DateTime? Vence, bool HayQr, string InstruccionesQr,
+    string InstruccionesTransferencia, bool PasarelaDisponible, bool EnPrueba)
+{
+    public bool Pagado => Pedido.Pagos.Any(p => p.Estado == EstadoPago.Confirmado);
+    public bool Cancelado => Pedido.Estado == EstadoPedido.Cancelado;
+    public bool EsEnLinea => Pedido.MetodoPago is MetodoPago.Tarjeta or MetodoPago.Cripto;
+    public bool UsaComprobante => Pedido.MetodoPago is MetodoPago.Qr or MetodoPago.Transferencia;
+    /// <summary>Esperando la confirmación de la pasarela (el cliente ya volvió pero el webhook no llegó).</summary>
+    public bool Procesando => EsEnLinea && !Pagado && Pago?.Estado == EstadoPago.Pendiente && Pago.IdExterno is not null;
+    public bool PuedePagarEnLinea => EsEnLinea && !Pagado && !Cancelado && Pedido.Estado == EstadoPedido.Pendiente && PasarelaDisponible;
+    public bool PuedeSubirComprobante => UsaComprobante && !Pagado && !Cancelado && Pago?.Estado != EstadoPago.EnRevision;
+}
 
 public record ResultadoPedido(string? Numero, IReadOnlyList<string> Errores)
 {
@@ -79,6 +94,9 @@ public static class TextosPedido
     {
         MetodoPago.ContraEntrega => "Pago contra entrega",
         MetodoPago.Transferencia => "Transferencia bancaria",
+        MetodoPago.Tarjeta => "Tarjeta de crédito o débito",
+        MetodoPago.Qr => "Pago con QR",
+        MetodoPago.Cripto => "Criptomonedas (Binance Pay)",
         _ => m.ToString()
     };
 
@@ -88,6 +106,7 @@ public static class TextosPedido
         EstadoPago.Confirmado => "Confirmado",
         EstadoPago.Rechazado => "Rechazado",
         EstadoPago.Reembolsado => "Reembolsado",
+        EstadoPago.EnRevision => "En revisión",
         _ => e.ToString()
     };
 

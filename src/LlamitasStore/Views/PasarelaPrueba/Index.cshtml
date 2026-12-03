@@ -1,0 +1,58 @@
+@using LlamitasStore.Controllers
+@model PasarelaPruebaController.SesionPrueba
+@{
+    ViewData["Title"] = "Pasarela de prueba";
+    var esTarjeta = Model.Metodo == MetodoPago.Tarjeta;
+    var monto = Model.Moneda == "USDT" ? $"{Model.Monto:0.00} USDT" : Tienda.Dinero(Model.Monto);
+}
+
+<section class="ls-contenedor ls-cabecera-pagina">
+    <div class="ls-pasarela ls-panel">
+        <p class="ls-aviso-prueba mb-3">
+            <strong>MODO PRUEBA.</strong> Esta página simula la pasarela de pago: no se cobra dinero real.
+            Con una pasarela real, el cliente pagaría en el sitio del proveedor y la tienda nunca vería la tarjeta.
+        </p>
+        <p class="ls-eyebrow mb-1">@(esTarjeta ? "Pago con tarjeta" : "Binance Pay (simulado)")</p>
+        <h1 class="ls-titulo-seccion h3 mb-1">@monto</h1>
+        <p class="text-body-secondary small mb-3">Pedido @Model.Numero · @Tienda.NombreTienda</p>
+
+        @if (Model.Error is not null) { <div class="ls-errores mb-3" role="alert">@Model.Error</div> }
+
+        <form method="post" action="/pasarela-prueba/@Model.Id" asp-antiforgery="true" class="d-grid gap-3" autocomplete="off">
+            @if (esTarjeta)
+            {
+                <div>
+                    <label for="tarjeta" class="form-label">Número de tarjeta</label>
+                    <input id="tarjeta" name="tarjeta" class="form-control ls-numero" inputmode="numeric" maxlength="23" placeholder="4242 4242 4242 4242" required />
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label for="vencimiento" class="form-label">Vencimiento</label>
+                        <input id="vencimiento" name="vencimiento" class="form-control" placeholder="MM/AA" maxlength="5" required />
+                    </div>
+                    <div class="col-6">
+                        <label for="cvv" class="form-label">CVV</label>
+                        <input id="cvv" name="cvv" class="form-control" inputmode="numeric" maxlength="4" placeholder="123" required />
+                    </div>
+                </div>
+                <button type="submit" name="accion" value="pagar" class="btn btn-primary btn-lg">Pagar @monto</button>
+                <details class="small text-body-secondary">
+                    <summary>Tarjetas de prueba</summary>
+                    <ul class="mb-0 mt-2">
+                        <li><span class="ls-numero">@PasarelaPruebaController.TarjetaAprobada</span>: aprobada</li>
+                        <li><span class="ls-numero">@PasarelaPruebaController.TarjetaRechazada</span>: rechazada por el banco</li>
+                        <li><span class="ls-numero">@PasarelaPruebaController.TarjetaSinFondos</span>: fondos insuficientes</li>
+                        <li>Cualquier vencimiento futuro y cualquier CVV de 3 dígitos.</li>
+                    </ul>
+                </details>
+            }
+            else
+            {
+                <p class="small mb-0">En Binance Pay real, aquí verías un QR para pagar desde la app de Binance con USDT (u otra cripto que Binance convierte).</p>
+                <button type="submit" name="accion" value="pagar" class="btn btn-primary btn-lg">Simular pago completado</button>
+                <button type="submit" name="accion" value="expirar" class="btn btn-outline-secondary" formnovalidate>Simular que la orden expiró</button>
+            }
+            <button type="submit" name="accion" value="cancelar" class="btn btn-link" formnovalidate>Volver a la tienda sin pagar</button>
+        </form>
+    </div>
+</section>

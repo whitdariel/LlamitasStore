@@ -845,6 +845,34 @@ address { font-style: normal; line-height: 1.6; }
 .ls-linea-tiempo li.actual .ls-linea-punto { border-color: var(--lana-400); box-shadow: 0 0 0 4px rgb(238 148 80 / .2); }
 .ls-linea-tiempo li.actual { font-weight: 700; }
 
+/* ---------- 10b. Pagos ---------- */
+.ls-estado-enrevision { border-color: var(--lana-400); color: var(--c-acento-texto); }
+.ls-estado-rechazado { color: var(--c-peligro); border-color: var(--c-peligro); }
+.ls-opcion-radio.deshabilitada { opacity: .55; cursor: not-allowed; }
+.ls-etiqueta-prueba { display: inline-block; margin-left: .4rem; padding: .05rem .45rem; border-radius: var(--r-pill); font-size: .65rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-acento-texto); border: 1px solid var(--lana-400); }
+.ls-qr-cobro { width: min(260px, 100%); height: auto; padding: .75rem; border-radius: var(--r-md); background: var(--noche-0); border: 1px solid var(--c-borde); }
+.ls-seguro { display: flex; gap: .5rem; align-items: flex-start; font-size: .85rem; color: var(--c-texto-2); }
+.ls-pasarela { max-width: 28rem; margin-inline: auto; }
+.ls-aviso-prueba { padding: .75rem 1rem; border-radius: var(--r-md); border: 1px dashed var(--lana-400); background: var(--c-superficie-2); font-size: .85rem; }
+
+/* ---------- 10c. Panel de administración ---------- */
+.ls-periodos { display: inline-flex; gap: .25rem; padding: .25rem; border-radius: var(--r-pill); background: var(--c-superficie-2); border: 1px solid var(--c-borde); }
+.ls-periodos a { padding: .35rem .9rem; border-radius: var(--r-pill); color: var(--c-texto-2); text-decoration: none; font-weight: 600; font-size: .9rem; }
+.ls-periodos a[aria-current="page"] { background: var(--c-primario); color: var(--noche-0); }
+.ls-kpis { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.ls-kpi { padding: 1rem 1.15rem; border-radius: var(--r-lg); background: var(--c-superficie); border: 1px solid var(--c-borde); }
+.ls-kpi-etiqueta { font-size: .85rem; color: var(--c-texto-2); margin: 0 0 .25rem; }
+.ls-kpi-valor { font-size: 1.75rem; font-weight: 600; line-height: 1.2; margin: 0; color: var(--c-texto); }
+.ls-kpi-delta { font-size: .8rem; margin: .35rem 0 0; color: var(--c-texto-2); }
+.ls-kpi-delta.sube { color: var(--c-exito); }
+.ls-kpi-delta.baja { color: var(--c-peligro); }
+.ls-tabla { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.ls-tabla th { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c-texto-2); text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--c-borde-fuerte); }
+.ls-tabla td { padding: .55rem .6rem; border-bottom: 1px solid var(--c-borde); vertical-align: middle; }
+.ls-tabla .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ls-tabla tfoot td { font-weight: 700; border-bottom: 0; }
+.ls-campo-corto { max-width: 12rem; }
+
 /* ---------- 11. Footer ---------- */
 .ls-footer { margin-top: clamp(3rem, 8vw, 6rem); background: var(--c-fondo-alt); border-top: 1px solid var(--c-borde); color: var(--c-texto-2); font-size: .9rem; }
 .ls-footer h2 { font-size: .75rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--c-texto); margin-bottom: 1rem; }

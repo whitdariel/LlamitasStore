@@ -19,10 +19,10 @@ public class MiCuentaController : Controller
     private readonly ServicioFavoritos _favoritos;
     private readonly ServicioCatalogo _catalogo;
     private readonly Services.Ventas.ServicioPedidos _pedidos;
-    private readonly Services.AjustesTienda _tienda;
+    private readonly Services.Pagos.ServicioPagos _pagos;
 
     public MiCuentaController(UserManager<Usuario> usuarios, SignInManager<Usuario> sesion, ServicioDirecciones direcciones,
-        ServicioFavoritos favoritos, ServicioCatalogo catalogo, Services.Ventas.ServicioPedidos pedidos, Services.AjustesTienda tienda)
+        ServicioFavoritos favoritos, ServicioCatalogo catalogo, Services.Ventas.ServicioPedidos pedidos, Services.Pagos.ServicioPagos pagos)
     {
         _usuarios = usuarios;
         _sesion = sesion;
@@ -30,7 +30,7 @@ public class MiCuentaController : Controller
         _favoritos = favoritos;
         _catalogo = catalogo;
         _pedidos = pedidos;
-        _tienda = tienda;
+        _pagos = pagos;
     }
 
     private int UsuarioId => int.Parse(_usuarios.GetUserId(User)!);
@@ -201,7 +201,7 @@ public class MiCuentaController : Controller
     {
         var pedido = await _pedidos.ObtenerAsync(UsuarioId, numero, ct);
         if (pedido is null) return NotFound();
-        ViewData["Instrucciones"] = _tienda.Obtener(Models.Entities.ClavesAjuste.DatosTransferencia);
+        ViewData["EstadoPago"] = await _pagos.ArmarEstadoAsync(pedido, ct);
         return View(pedido);
     }
 

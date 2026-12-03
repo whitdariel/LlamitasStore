@@ -3,6 +3,7 @@ using LlamitasStore.Models.Entities;
 using LlamitasStore.Services;
 using LlamitasStore.Services.Correo;
 using LlamitasStore.Services.Cuentas;
+using LlamitasStore.Services.Pagos;
 using LlamitasStore.Services.Ventas;
 using LlamitasStore.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -12,13 +13,14 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace LlamitasStore.Controllers;
 
-/// <summary>Finalizar compra: dirección, método de pago y confirmación. Requiere sesión.</summary>
+/// <summary>Finalizar compra: dirección, método de pago, pago y confirmación. Requiere sesión.</summary>
 [Authorize]
 [Route("checkout")]
 public class CheckoutController : Controller
 {
     private readonly ServicioCarrito _carrito;
     private readonly ServicioPedidos _pedidos;
+    private readonly ServicioPagos _pagos;
     private readonly ServicioDirecciones _direcciones;
     private readonly UserManager<Usuario> _usuarios;
     private readonly AjustesTienda _tienda;
@@ -26,11 +28,12 @@ public class CheckoutController : Controller
     private readonly PlantillasCorreo _plantillas;
     private readonly ILogger<CheckoutController> _logger;
 
-    public CheckoutController(ServicioCarrito carrito, ServicioPedidos pedidos, ServicioDirecciones direcciones, UserManager<Usuario> usuarios,
-        AjustesTienda tienda, IEnviadorCorreo correo, PlantillasCorreo plantillas, ILogger<CheckoutController> logger)
+    public CheckoutController(ServicioCarrito carrito, ServicioPedidos pedidos, ServicioPagos pagos, ServicioDirecciones direcciones,
+        UserManager<Usuario> usuarios, AjustesTienda tienda, IEnviadorCorreo correo, PlantillasCorreo plantillas, ILogger<CheckoutController> logger)
     {
         _carrito = carrito;
         _pedidos = pedidos;
+        _pagos = pagos;
         _direcciones = direcciones;
         _usuarios = usuarios;
         _tienda = tienda;
@@ -50,7 +53,7 @@ public class CheckoutController : Controller
 
         var direcciones = await _direcciones.ListarAsync(UsuarioId, ct);
         var vm = new CheckoutVm { DireccionId = direcciones.FirstOrDefault(d => d.EsPredeterminada)?.Id, MetodoPago = MetodoPago.ContraEntrega };
-        return View(Pagina(carrito, direcciones, vm));
+        return View(await PaginaAsync(carrito, direcciones, vm, ct));
     }
 
     [HttpPost("confirmar")]
@@ -68,18 +71,37 @@ public class CheckoutController : Controller
         }
 
         if (!ModelState.IsValid)
-            return View("Index", Pagina(carrito, await _direcciones.ListarAsync(UsuarioId, ct), vm));
+            return View("Index", await PaginaAsync(carrito, await _direcciones.ListarAsync(UsuarioId, ct), vm, ct));
 
-        var r = await _pedidos.CrearDesdeCarritoAsync(UsuarioId, vm, ct);
+        var r = await _pedidos.CrearDesdeCarritoAsync(UsuarioId, vm, await _pagos.MetodosDisponiblesAsync(ct), ct);
         if (!r.Exito)
         {
             foreach (var e in r.Errores) ModelState.AddModelError(string.Empty, e);
             var actualizado = await _carrito.ObtenerAsync(Dueno, ct);
-            return View("Index", Pagina(actualizado, await _direcciones.ListarAsync(UsuarioId, ct), vm));
+            return View("Index", await PaginaAsync(actualizado, await _direcciones.ListarAsync(UsuarioId, ct), vm, ct));
         }
 
         await EnviarConfirmacionAsync(r.Numero!, ct);
-        return RedirectToAction(nameof(Confirmado), new { numero = r.Numero });
+        return vm.MetodoPago is MetodoPago.Tarjeta or MetodoPago.Cripto
+            ? await IrAPagarAsync(r.Numero!, ct)
+            : RedirectToAction(nameof(Confirmado), new { numero = r.Numero });
+    }
+
+    /// <summary>Reintentar el pago en línea (tarjeta rechazada, se cerró la pestaña de la pasarela, etc.).</summary>
+    [HttpPost("pagar/{numero}")]
+    [EnableRateLimiting(PoliticasLimite.Formularios)]
+    public Task<IActionResult> Pagar(string numero, CancellationToken ct) => IrAPagarAsync(numero, ct);
+
+    private async Task<IActionResult> IrAPagarAsync(string numero, CancellationToken ct)
+    {
+        var r = await _pagos.IniciarPagoEnLineaAsync(UsuarioId, numero, _pagos.UrlBase(Request), ct);
+        if (!r.Exito)
+        {
+            TempData["Error"] = r.Error;
+            return RedirectToAction(nameof(Confirmado), new { numero });
+        }
+        // Pasarela simulada: ruta local. Pasarela real: página intermedia que lleva al sitio seguro del proveedor.
+        return r.UrlPago!.StartsWith('/') ? LocalRedirect(r.UrlPago) : View("IrAPagar", r.UrlPago);
     }
 
     [HttpGet("confirmado/{numero}")]
@@ -87,12 +109,30 @@ public class CheckoutController : Controller
     {
         var pedido = await _pedidos.ObtenerAsync(UsuarioId, numero, ct);
         if (pedido is null) return NotFound();
-        ViewData["Instrucciones"] = _tienda.Obtener(ClavesAjuste.DatosTransferencia);
-        return View(pedido);
+        return View(await _pagos.ArmarEstadoAsync(pedido, ct));
     }
 
-    private CheckoutPaginaVm Pagina(CarritoVista carrito, IReadOnlyList<Direccion> direcciones, CheckoutVm vm) =>
-        new(carrito, direcciones, vm, _tienda.Obtener(ClavesAjuste.DatosTransferencia));
+    /// <summary>Comprobante de pago QR o transferencia. Se guarda cifrado; solo el personal de la tienda lo puede abrir.</summary>
+    [HttpPost("comprobante/{numero}")]
+    [EnableRateLimiting(PoliticasLimite.Formularios)]
+    [RequestSizeLimit(8 * 1024 * 1024)]
+    public async Task<IActionResult> SubirComprobante(string numero, IFormFile? archivo, string? referencia, string? volver, CancellationToken ct)
+    {
+        if (referencia is { Length: > 100 }) referencia = referencia[..100];
+        var error = await _pagos.SubirComprobanteAsync(UsuarioId, numero, archivo!, referencia, ct);
+        TempData[error is null ? "Exito" : "Error"] = error ?? "Recibimos tu comprobante. Te avisaremos cuando confirmemos el pago.";
+        return volver == "cuenta"
+            ? RedirectToAction("Pedido", "MiCuenta", new { numero })
+            : RedirectToAction(nameof(Confirmado), new { numero });
+    }
+
+    private async Task<CheckoutPaginaVm> PaginaAsync(CarritoVista carrito, IReadOnlyList<Direccion> direcciones, CheckoutVm vm, CancellationToken ct)
+    {
+        var disponibles = await _pagos.MetodosDisponiblesAsync(ct);
+        var enPrueba = disponibles.Where(_pagos.EsPrueba).ToHashSet();
+        return new(carrito, direcciones, vm, _tienda.Obtener(ClavesAjuste.DatosTransferencia), disponibles, enPrueba,
+            _pagos.Opciones.MinutosExpiracionEnLinea);
+    }
 
     private async Task EnviarConfirmacionAsync(string numero, CancellationToken ct)
     {

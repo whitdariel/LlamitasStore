@@ -34,6 +34,11 @@
             <li><a class="dropdown-item" href="/cuenta/favoritos">Favoritos</a></li>
             <li><a class="dropdown-item" href="/cuenta/direcciones">Direcciones</a></li>
             <li><a class="dropdown-item" href="/cuenta/seguridad">Seguridad</a></li>
+            @if (User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Vendedor))
+            {
+                <li><hr class="dropdown-divider" /></li>
+                <li><a class="dropdown-item" href="/admin">Administración</a></li>
+            }
             <li><hr class="dropdown-divider" /></li>
             <li>
                 <form method="post" action="/cuenta/logout" asp-antiforgery="true">

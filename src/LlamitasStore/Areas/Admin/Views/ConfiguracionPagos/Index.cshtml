@@ -1,0 +1,49 @@
+@model ConfiguracionPagosController.ConfiguracionPagosVm
+@{
+    ViewData["Title"] = "Configuración de pagos";
+    ViewData["SeccionAdmin"] = "configuracion";
+}
+
+<form method="post" action="/admin/configuracion-pagos" enctype="multipart/form-data" asp-antiforgery="true" class="d-grid gap-4" novalidate>
+    <div asp-validation-summary="All" class="ls-errores" role="alert"></div>
+
+    <fieldset class="ls-panel">
+        <legend class="ls-filtro-titulo">Pago con QR</legend>
+        @if (Model.TieneQr)
+        {
+            <img src="/pagos/qr?v=@DateTime.UtcNow.Ticks" alt="QR de cobro actual" class="ls-qr-cobro mb-3" width="200" height="200" />
+        }
+        else
+        {
+            <p class="small text-body-secondary">Aún no subiste el QR: el método "Pago con QR" no aparece en la tienda hasta que lo hagas.</p>
+        }
+        <label asp-for="ImagenQr" class="form-label">@(Model.TieneQr ? "Reemplazar QR" : "Subir QR") (imagen JPG, PNG o WEBP, máx. 2 MB)</label>
+        <input asp-for="ImagenQr" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" />
+        <span class="form-text text-body-secondary">Descárgalo desde la app de tu banco ("Cobrar con QR"). Usa un QR sin monto fijo.</span>
+        <label asp-for="InstruccionesQr" class="form-label mt-3">Instrucciones para el cliente</label>
+        <textarea asp-for="InstruccionesQr" class="form-control" rows="3" maxlength="1000" placeholder="Ej.: QR de Banco X a nombre de LlamitasStore SRL."></textarea>
+    </fieldset>
+
+    <fieldset class="ls-panel">
+        <legend class="ls-filtro-titulo">Transferencia bancaria</legend>
+        <label asp-for="InstruccionesTransferencia" class="form-label">Datos de la cuenta</label>
+        <textarea asp-for="InstruccionesTransferencia" class="form-control" rows="3" maxlength="1000"></textarea>
+    </fieldset>
+
+    <fieldset class="ls-panel">
+        <legend class="ls-filtro-titulo">Pasarelas en línea</legend>
+        <dl class="ls-totales">
+            <div><dt>Tarjeta</dt><dd>@(Model.PasarelaTarjeta ?? "Desactivada")</dd></div>
+            <div><dt>Cripto</dt><dd>@(Model.PasarelaCripto ?? "Desactivada")</dd></div>
+        </dl>
+        <p class="small text-body-secondary">
+            Las claves de las pasarelas no se guardan en la base de datos ni se editan aquí: se configuran en el servidor con
+            <code>dotnet user-secrets</code> o variables de entorno (ver README).
+        </p>
+        <label asp-for="BsPorUsdt" class="form-label">Tasa de cambio: Bs. por 1 USDT</label>
+        <input asp-for="BsPorUsdt" class="form-control ls-campo-corto" inputmode="decimal" placeholder="Ej.: 6,96" />
+        <span class="form-text text-body-secondary">Se usa para cobrar en cripto. Sin tasa, el método cripto no aparece en la tienda.</span>
+    </fieldset>
+
+    <div><button type="submit" class="btn btn-primary">Guardar</button></div>
+</form>

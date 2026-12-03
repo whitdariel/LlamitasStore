@@ -18,6 +18,8 @@ El proyecto busca optimizar el manejo de la información, mantener un mejor cont
 - **Ventas:** registro y administración de operaciones de venta.
 - **Detalle de ventas:** control de productos, cantidades y precios por operación.
 - **Control de stock:** descuento y devolución automáticos al vender o cancelar, con historial de movimientos.
+- **Pagos:** tarjeta, QR bancario, criptomonedas (Binance Pay), transferencia y contra entrega.
+- **Cierre de caja:** resumen de ventas por día, semana y mes para el administrador, exportable a Excel (CSV).
 
 ## 🛠️ Tecnologías utilizadas
 
@@ -72,6 +74,49 @@ La base de datos también protege la información con reglas propias:
 - **Claves foráneas:** mantienen las relaciones entre productos, pedidos, usuarios, etc.
 
 > El script de la base anterior en MySQL (con triggers y un procedimiento almacenado) se conserva como referencia en `docs/legacy/`.
+
+## 💳 Pagos
+
+| Método | Cómo se confirma |
+|---|---|
+| Tarjeta de crédito/débito | Automático: la pasarela avisa por webhook firmado. |
+| Criptomonedas (Binance Pay, USDT) | Automático: webhook de Binance verificado con su clave pública. |
+| QR bancario | El cliente sube el comprobante y el personal lo confirma en `/admin/pagos`. |
+| Transferencia | Igual que QR. |
+| Contra entrega | El personal lo confirma al recibir el dinero. |
+
+**Plazos:** los pedidos con tarjeta o cripto sin pagar se cancelan a los 30 minutos y los de QR sin comprobante a las 24 horas; el stock vuelve al inventario (`Pagos:MinutosExpiracionEnLinea`, `Pagos:HorasExpiracionQr`).
+
+### Seguridad de los pagos
+
+- **La tienda nunca ve ni guarda números de tarjeta ni CVV.** El cliente los escribe en la página de la pasarela; la tienda solo recibe el resultado.
+- **Webhooks verificados:** se aceptan solo con firma criptográfica válida (HMAC-SHA256 en la pasarela de prueba, RSA-SHA256 en Binance Pay) y de menos de 5 minutos; cada evento se procesa una sola vez y el monto/moneda deben coincidir con lo cobrado.
+- **Cifrado de datos:** los comprobantes, los detalles que devuelve la pasarela (marca y últimos 4 dígitos, id del pagador) y los webhooks recibidos se guardan cifrados con ASP.NET Data Protection (AES-256 + HMAC).
+- **Claves fuera de la base de datos:** las claves de cifrado están en `App_Data/claves` (configurable con `Seguridad:CarpetaClaves`), no en Supabase. **Respáldalas**: si se pierden, lo cifrado no se puede recuperar. En producción usa una carpeta en un volumen persistente.
+- **Archivos validados por contenido:** solo se aceptan JPG, PNG, WEBP o PDF reales (se revisan los bytes, no la extensión).
+- Las claves de las pasarelas van en user-secrets o variables de entorno, nunca en `appsettings.json`.
+
+### Modo prueba y pasarelas reales
+
+En desarrollo (`appsettings.Development.json`) tarjeta y cripto usan una **pasarela simulada** que no cobra dinero. Tarjetas de prueba: `4242 4242 4242 4242` (aprobada), `4000 0000 0000 0002` (rechazada), `4000 0000 0000 9995` (sin fondos).
+
+Para activar **Binance Pay** real (requiere cuenta Binance Merchant):
+
+```bash
+dotnet user-secrets set --project src/LlamitasStore "Pagos:Cripto:Proveedor" "binancepay"
+dotnet user-secrets set --project src/LlamitasStore "Pagos:BinancePay:ApiKey" "<api-key>"
+dotnet user-secrets set --project src/LlamitasStore "Pagos:BinancePay:SecretKey" "<secret-key>"
+```
+
+Binance necesita llegar al webhook `https://<tu-dominio>/pagos/webhook/binancepay`, así que la tienda debe estar publicada con HTTPS (`Pagos:UrlPublica`). El QR del banco, las instrucciones de pago y la tasa Bs./USDT se configuran en `/admin/configuracion-pagos`.
+
+## 📊 Panel de administración
+
+En `/admin` (menú de usuario → Administración):
+
+- **Resumen de ventas** (solo administrador): ingresos cobrados, pedidos, ticket promedio, monto por cobrar, cobros por método de pago, productos más vendidos y detalle día por día; navegación por día, semana y mes, comparación con el periodo anterior y **exportación a CSV** para Excel. Los días se cortan a la medianoche de Bolivia (`Tienda:ZonaHoraria`).
+- **Pagos por revisar** (administrador y vendedor): ver comprobantes, confirmar o rechazar con motivo, y pagos que hay que reembolsar.
+- **Configuración de pagos** (solo administrador).
 
 ## 💻 Requisitos previos
 

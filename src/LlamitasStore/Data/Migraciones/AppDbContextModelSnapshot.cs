@@ -45,6 +45,33 @@ namespace LlamitasStore.Data.Migraciones
                     b.ToTable("ajuste_tienda", (string)null);
                 });
 
+            modelBuilder.Entity("LlamitasStore.Models.Entities.ArchivoTienda", b =>
+                {
+                    b.Property<string>("Clave")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("clave");
+
+                    b.Property<byte[]>("Contenido")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("contenido");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<string>("TipoContenido")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("tipo_contenido");
+
+                    b.HasKey("Clave");
+
+                    b.ToTable("archivo_tienda", (string)null);
+                });
+
             modelBuilder.Entity("LlamitasStore.Models.Entities.Carrito", b =>
                 {
                     b.Property<int>("Id")
@@ -179,6 +206,46 @@ namespace LlamitasStore.Data.Migraciones
                         .IsUnique();
 
                     b.ToTable("categoria", (string)null);
+                });
+
+            modelBuilder.Entity("LlamitasStore.Models.Entities.ComprobantePago", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<byte[]>("ContenidoCifrado")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("contenido_cifrado");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<int>("PagoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("pago_id");
+
+                    b.Property<int>("Tamano")
+                        .HasColumnType("integer")
+                        .HasColumnName("tamano");
+
+                    b.Property<string>("TipoContenido")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("tipo_contenido");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PagoId")
+                        .IsUnique();
+
+                    b.ToTable("comprobante_pago", (string)null);
                 });
 
             modelBuilder.Entity("LlamitasStore.Models.Entities.ConfiguracionPc", b =>
@@ -495,6 +562,56 @@ namespace LlamitasStore.Data.Migraciones
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("direccion", (string)null);
+                });
+
+            modelBuilder.Entity("LlamitasStore.Models.Entities.EventoPago", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CuerpoCifrado")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("cuerpo_cifrado");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<string>("IdEvento")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("id_evento");
+
+                    b.Property<int?>("PagoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("pago_id");
+
+                    b.Property<string>("Proveedor")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("proveedor");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("tipo");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PagoId");
+
+                    b.HasIndex("Proveedor", "IdEvento")
+                        .IsUnique();
+
+                    b.ToTable("evento_pago", (string)null);
                 });
 
             modelBuilder.Entity("LlamitasStore.Models.Entities.Favorito", b =>
@@ -887,6 +1004,11 @@ namespace LlamitasStore.Data.Migraciones
                         .HasColumnType("integer")
                         .HasColumnName("confirmado_por_id");
 
+                    b.Property<string>("DatosCifrados")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)")
+                        .HasColumnName("datos_cifrados");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -901,20 +1023,49 @@ namespace LlamitasStore.Data.Migraciones
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_confirmacion");
 
+                    b.Property<DateTime?>("FechaExpiracion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_expiracion");
+
+                    b.Property<string>("IdExterno")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("id_externo");
+
                     b.Property<string>("Metodo")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("metodo");
 
+                    b.Property<string>("MonedaExterna")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("moneda_externa");
+
                     b.Property<decimal>("Monto")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
                         .HasColumnName("monto");
 
+                    b.Property<decimal?>("MontoExterno")
+                        .HasPrecision(18, 8)
+                        .HasColumnType("numeric(18,8)")
+                        .HasColumnName("monto_externo");
+
+                    b.Property<string>("MotivoRechazo")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("motivo_rechazo");
+
                     b.Property<int>("PedidoId")
                         .HasColumnType("integer")
                         .HasColumnName("pedido_id");
+
+                    b.Property<string>("Proveedor")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("proveedor");
 
                     b.Property<string>("Referencia")
                         .HasMaxLength(100)
@@ -925,7 +1076,14 @@ namespace LlamitasStore.Data.Migraciones
 
                     b.HasIndex("ConfirmadoPorId");
 
+                    b.HasIndex("FechaConfirmacion");
+
                     b.HasIndex("PedidoId");
+
+                    b.HasIndex("Estado", "Fecha");
+
+                    b.HasIndex("Proveedor", "IdExterno")
+                        .IsUnique();
 
                     b.ToTable("pago", null, t =>
                         {
@@ -1957,6 +2115,17 @@ namespace LlamitasStore.Data.Migraciones
                     b.Navigation("Producto");
                 });
 
+            modelBuilder.Entity("LlamitasStore.Models.Entities.ComprobantePago", b =>
+                {
+                    b.HasOne("LlamitasStore.Models.Entities.Pago", "Pago")
+                        .WithOne("Comprobante")
+                        .HasForeignKey("LlamitasStore.Models.Entities.ComprobantePago", "PagoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pago");
+                });
+
             modelBuilder.Entity("LlamitasStore.Models.Entities.ConfiguracionPc", b =>
                 {
                     b.HasOne("LlamitasStore.Models.Entities.Usuario", "Usuario")
@@ -2034,6 +2203,16 @@ namespace LlamitasStore.Data.Migraciones
                         .IsRequired();
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("LlamitasStore.Models.Entities.EventoPago", b =>
+                {
+                    b.HasOne("LlamitasStore.Models.Entities.Pago", "Pago")
+                        .WithMany()
+                        .HasForeignKey("PagoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Pago");
                 });
 
             modelBuilder.Entity("LlamitasStore.Models.Entities.Favorito", b =>
@@ -2381,6 +2560,11 @@ namespace LlamitasStore.Data.Migraciones
             modelBuilder.Entity("LlamitasStore.Models.Entities.OrdenCompra", b =>
                 {
                     b.Navigation("Detalles");
+                });
+
+            modelBuilder.Entity("LlamitasStore.Models.Entities.Pago", b =>
+                {
+                    b.Navigation("Comprobante");
                 });
 
             modelBuilder.Entity("LlamitasStore.Models.Entities.Pedido", b =>

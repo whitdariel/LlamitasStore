@@ -1,0 +1,11 @@
+@model string
+@{
+    ViewData["Title"] = "Redirigiendo al pago seguro";
+}
+@section Head { <meta http-equiv="refresh" content="1;url=@Model" /> }
+
+<section class="ls-contenedor ls-pagina-centro">
+    <h1 class="ls-titulo-seccion">Te llevamos a la página de pago seguro…</h1>
+    <p class="text-body-secondary mx-auto ls-texto-legal">Si no pasa nada en unos segundos, usa el botón.</p>
+    <a class="btn btn-primary btn-lg mt-2" href="@Model" rel="noreferrer">Ir a pagar</a>
+</section>

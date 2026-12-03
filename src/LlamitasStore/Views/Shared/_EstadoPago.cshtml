@@ -1,0 +1,117 @@
+@model EstadoPagoVm
+@{
+    var p = Model.Pedido;
+    var pago = Model.Pago;
+    var volver = ViewData["VolverA"] as string ?? "checkout";
+    var minutosRestantes = Model.Vence is { } v ? (int)Math.Ceiling((v - DateTime.UtcNow).TotalMinutes) : (int?)null;
+}
+
+@if (Model.Pagado)
+{
+    <div class="ls-instrucciones">
+        <p class="ls-filtro-titulo mb-1">Pago confirmado</p>
+        <p class="small mb-0">Recibimos el pago de <strong>@Tienda.Dinero(p.Total)</strong> (@TextosPedido.Metodo(p.MetodoPago)).</p>
+    </div>
+}
+else if (Model.Cancelado)
+{
+    <p class="small text-body-secondary mb-0">Este pedido está cancelado: no hace falta pagarlo.</p>
+}
+else if (Model.EsEnLinea)
+{
+    <div class="ls-instrucciones">
+        @if (Model.Procesando)
+        {
+            <p class="ls-filtro-titulo mb-1">Confirmando tu pago…</p>
+            <p class="small mb-2">Estamos esperando la confirmación de la pasarela. Esta página se actualiza sola.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="@Context.Request.Path">Actualizar ahora</a>
+        }
+        else
+        {
+            @if (pago?.Estado == EstadoPago.Rechazado && pago.MotivoRechazo is not null)
+            {
+                <p class="ls-filtro-titulo mb-1">El pago no se completó</p>
+                <p class="small mb-2">@pago.MotivoRechazo Puedes intentarlo de nuevo con otra tarjeta o cuenta.</p>
+            }
+            else
+            {
+                <p class="ls-filtro-titulo mb-1">Pago pendiente</p>
+                <p class="small mb-2">Completa el pago de <strong>@Tienda.Dinero(p.Total)</strong> para confirmar tu pedido.</p>
+            }
+            @if (minutosRestantes is > 0)
+            {
+                <p class="small text-body-secondary mb-2">Tienes @minutosRestantes minuto(s); después el pedido se cancela y liberamos los productos.</p>
+            }
+            @if (Model.PuedePagarEnLinea && minutosRestantes is > 1)
+            {
+                <form method="post" action="/checkout/pagar/@p.Numero" asp-antiforgery="true">
+                    <button type="submit" class="btn btn-primary">
+                        @(p.MetodoPago == MetodoPago.Tarjeta ? "Pagar con tarjeta" : "Pagar con Binance Pay")
+                    </button>
+                    @if (Model.EnPrueba) { <span class="ls-etiqueta-prueba">Modo prueba</span> }
+                </form>
+            }
+            else if (!Model.PasarelaDisponible)
+            {
+                <p class="small mb-0">Este método no está disponible ahora. Escríbenos o cancela el pedido y elige otro método.</p>
+            }
+        }
+    </div>
+}
+else if (Model.UsaComprobante)
+{
+    <div class="ls-instrucciones">
+        @if (p.MetodoPago == MetodoPago.Qr)
+        {
+            <p class="ls-filtro-titulo mb-2">Paga con QR: @Tienda.Dinero(p.Total)</p>
+            @if (Model.HayQr)
+            {
+                <img src="/pagos/qr" alt="Código QR de cobro de @Tienda.NombreTienda" class="ls-qr-cobro mb-2" width="260" height="260" />
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.InstruccionesQr)) { <p class="small mb-2 ls-texto-largo">@Model.InstruccionesQr</p> }
+            <p class="small mb-2">Escanéalo desde la app de tu banco, paga el monto exacto y escribe <strong>@p.Numero</strong> en la glosa.</p>
+            @if (minutosRestantes is > 0 && pago?.Estado != EstadoPago.EnRevision)
+            {
+                <p class="small text-body-secondary mb-2">Sube el comprobante en las próximas @(Math.Max(1, minutosRestantes.Value / 60)) hora(s) o el pedido se cancelará.</p>
+            }
+        }
+        else
+        {
+            <p class="ls-filtro-titulo mb-1">Datos para transferir: @Tienda.Dinero(p.Total)</p>
+            <p class="small mb-2 ls-texto-largo">@Model.InstruccionesTransferencia</p>
+            <p class="small mb-2">Incluye el número <strong>@p.Numero</strong> en la descripción de la transferencia.</p>
+        }
+
+        @if (pago?.Estado == EstadoPago.EnRevision)
+        {
+            <p class="mb-0 small"><span class="ls-estado ls-estado-enrevision">En revisión</span>
+                Recibimos tu comprobante. Te avisaremos cuando confirmemos el pago.</p>
+        }
+        else
+        {
+            @if (pago?.Estado == EstadoPago.Rechazado && pago.MotivoRechazo is not null)
+            {
+                <p class="small mb-2"><span class="ls-estado ls-estado-rechazado">Rechazado</span> @pago.MotivoRechazo Sube un comprobante válido.</p>
+            }
+            @if (Model.PuedeSubirComprobante)
+            {
+                <form method="post" action="/checkout/comprobante/@p.Numero" enctype="multipart/form-data" asp-antiforgery="true" class="d-grid gap-2 mt-2">
+                    <input type="hidden" name="volver" value="@volver" />
+                    <label for="archivo-@p.Id" class="form-label small mb-0">Comprobante (foto o PDF, máx. 5 MB)</label>
+                    <input type="file" id="archivo-@p.Id" name="archivo" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,application/pdf" required />
+                    <label for="referencia-@p.Id" class="form-label small mb-0">N.º de operación (opcional)</label>
+                    <input type="text" id="referencia-@p.Id" name="referencia" value="@pago?.Referencia" class="form-control form-control-sm" maxlength="100" autocomplete="off" />
+                    <button type="submit" class="btn btn-primary btn-sm">Enviar comprobante</button>
+                    <span class="ls-seguro">
+                        <svg class="ls-icono flex-shrink-0" aria-hidden="true"><use href="/images/iconos.svg#candado"></use></svg>
+                        <span>Se guarda cifrado; solo el personal de la tienda puede verlo.</span>
+                    </span>
+                </form>
+            }
+        }
+    </div>
+}
+else
+{
+    <p class="small mb-0">Pagas <strong>@Tienda.Dinero(p.Total)</strong> al recibir tu pedido.</p>
+}

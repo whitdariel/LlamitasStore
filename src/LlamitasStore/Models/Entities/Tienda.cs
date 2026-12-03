@@ -29,4 +29,12 @@ public static class ClavesAjuste
     public const string CostoEnvio = "envio.costo";
     public const string EnvioGratisDesde = "envio.gratis_desde";
     public const string DatosTransferencia = "pago.transferencia_instrucciones";
+    public const string InstruccionesQr = "pago.qr_instrucciones";
+    /// <summary>Cuántos Bs. vale 1 USDT (para cobrar en cripto).</summary>
+    public const string BsPorUsdt = "pago.cripto_bs_por_usdt";
+}
+
+public static class ClavesArchivo
+{
+    public const string QrCobro = "pago.qr_imagen";
 }

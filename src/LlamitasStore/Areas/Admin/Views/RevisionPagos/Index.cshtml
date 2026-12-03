@@ -1,0 +1,82 @@
+@model RevisionPagosController.RevisionVm
+@{
+    ViewData["Title"] = "Pagos por revisar";
+    ViewData["SeccionAdmin"] = "pagos";
+}
+
+<p class="text-body-secondary">
+    Verifica en tu banco que el dinero llegó antes de confirmar. Los pagos con tarjeta y cripto los confirma la pasarela automáticamente.
+    Los de contra entrega se confirman cuando el repartidor entrega el dinero.
+</p>
+
+@if (Model.PorReembolsar.Count > 0)
+{
+    <section class="ls-panel mb-4" aria-labelledby="t-reembolso">
+        <h2 class="ls-filtro-titulo" id="t-reembolso">Pagos para reembolsar (@Model.PorReembolsar.Count)</h2>
+        <p class="small text-body-secondary">El pago llegó cuando el pedido ya estaba cancelado. Devuelve el dinero desde la pasarela o el banco.</p>
+        <div class="table-responsive">
+            <table class="ls-tabla">
+                <thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Método</th><th scope="col" class="num">Monto</th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model.PorReembolsar)
+                    {
+                        <tr><td class="ls-numero">@p.NumeroPedido</td><td>@p.Cliente<br /><small class="text-body-secondary">@p.Email</small></td>
+                            <td>@TextosPedido.Metodo(p.Metodo)</td><td class="num">@Tienda.Dinero(p.Monto)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+<section class="ls-panel" aria-labelledby="t-revision">
+    <h2 class="ls-filtro-titulo" id="t-revision">Pendientes (@Model.PorRevisar.Count)</h2>
+    @if (Model.PorRevisar.Count == 0)
+    {
+        <p class="text-body-secondary small mb-0">No hay pagos pendientes de revisión. 🎉</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="ls-tabla">
+                <thead>
+                    <tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Método</th><th scope="col" class="num">Monto</th>
+                        <th scope="col">Estado</th><th scope="col">Comprobante</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.PorRevisar)
+                    {
+                        <tr>
+                            <td class="ls-numero text-nowrap">@p.NumeroPedido<br /><small class="text-body-secondary">@p.Fecha.ToLocalTime().ToString("dd/MM HH:mm")</small></td>
+                            <td>@p.Cliente<br /><small class="text-body-secondary">@p.Email</small></td>
+                            <td>@TextosPedido.Metodo(p.Metodo)</td>
+                            <td class="num">@Tienda.Dinero(p.Monto)</td>
+                            <td><span class="ls-estado ls-estado-@p.Estado.ToString().ToLowerInvariant()">@TextosPedido.Pago(p.Estado)</span></td>
+                            <td>
+                                @if (p.TieneComprobante) { <a href="/admin/pagos/@p.PagoId/comprobante" target="_blank" rel="noopener">Ver comprobante</a> }
+                                else { <span class="text-body-secondary small">—</span> }
+                                @if (p.Referencia is not null) { <br /><small class="text-body-secondary">Op. @p.Referencia</small> }
+                            </td>
+                            <td>
+                                <div class="d-grid gap-1">
+                                    <form method="post" action="/admin/pagos/@p.PagoId/confirmar" asp-antiforgery="true"
+                                          data-confirmar="¿Confirmar el pago de @Tienda.Dinero(p.Monto) del pedido @p.NumeroPedido? Verifica primero que el dinero llegó.">
+                                        <button type="submit" class="btn btn-primary btn-sm w-100">Confirmar</button>
+                                    </form>
+                                    <details>
+                                        <summary class="btn btn-outline-secondary btn-sm w-100">Rechazar</summary>
+                                        <form method="post" action="/admin/pagos/@p.PagoId/rechazar" asp-antiforgery="true" class="d-grid gap-1 mt-1">
+                                            <label for="motivo-@p.PagoId" class="visually-hidden">Motivo del rechazo</label>
+                                            <input id="motivo-@p.PagoId" name="motivo" class="form-control form-control-sm" maxlength="300" required placeholder="Motivo (lo verá el cliente)" />
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm">Enviar rechazo</button>
+                                        </form>
+                                    </details>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

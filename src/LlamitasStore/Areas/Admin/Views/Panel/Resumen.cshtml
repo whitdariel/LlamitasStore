@@ -1,0 +1,200 @@
+@model ReporteVentas
+@{
+    ViewData["Title"] = "Resumen de ventas";
+    ViewData["SeccionAdmin"] = "resumen";
+    var r = Model.Rango;
+    var clave = r.Periodo.ToString().ToLowerInvariant();
+    var hoy = (DateOnly)ViewData["Hoy"]!;
+    var porRevisar = (int)ViewData["PorRevisar"]!;
+    var porReembolsar = (int)ViewData["PorReembolsar"]!;
+    var esActual = hoy >= r.Inicio && hoy < r.Fin;
+    var nombreAnterior = r.Periodo switch { Periodo.Dia => "ayer", Periodo.Semana => "la semana anterior", _ => "el mes anterior" };
+    if (!esActual) nombreAnterior = "el periodo anterior";
+    string Url(string periodo, DateOnly fecha) => $"/admin/resumen?periodo={periodo}&fecha={fecha:yyyy-MM-dd}";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <nav class="ls-periodos" aria-label="Periodo">
+        @foreach (var (valor, texto) in new[] { ("dia", "Día"), ("semana", "Semana"), ("mes", "Mes") })
+        {
+            <a href="@Url(valor, r.Inicio)" aria-current="@(valor == clave ? "page" : null)">@texto</a>
+        }
+    </nav>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="@Url(clave, r.Anterior)" aria-label="Periodo anterior">
+            <svg class="ls-icono" aria-hidden="true"><use href="/images/iconos.svg#chevron-izq"></use></svg></a>
+        @if (!esActual) { <a class="btn btn-outline-secondary btn-sm" href="@Url(clave, hoy)">Hoy</a> }
+        <a class="btn btn-outline-secondary btn-sm @(r.Siguiente > hoy ? "disabled" : "")" href="@Url(clave, r.Siguiente)" aria-label="Periodo siguiente"
+           aria-disabled="@(r.Siguiente > hoy ? "true" : null)">
+            <svg class="ls-icono" aria-hidden="true"><use href="/images/iconos.svg#chevron-der"></use></svg></a>
+        <a class="btn btn-primary btn-sm" href="/admin/resumen/exportar?periodo=@clave&fecha=@r.Inicio.ToString("yyyy-MM-dd")">
+            <svg class="ls-icono me-1" aria-hidden="true"><use href="/images/iconos.svg#documento"></use></svg>Exportar a Excel (CSV)</a>
+    </div>
+</div>
+<p class="h5 mb-3">@r.Titulo</p>
+
+@if (porRevisar > 0 || porReembolsar > 0)
+{
+    <div class="ls-aviso-prueba mb-3">
+        @if (porRevisar > 0) { <span>Hay <strong>@porRevisar</strong> comprobante(s) esperando revisión. </span> }
+        @if (porReembolsar > 0) { <span><strong>@porReembolsar</strong> pago(s) llegaron con el pedido ya cancelado y hay que reembolsarlos. </span> }
+        <a href="/admin/pagos">Ir a pagos</a>
+    </div>
+}
+
+<section class="ls-kpis mb-4" aria-label="Indicadores del periodo">
+    <div class="ls-kpi">
+        <p class="ls-kpi-etiqueta">Ingresos cobrados</p>
+        <p class="ls-kpi-valor">@Tienda.Dinero(Model.Ingresos)</p>
+        @if (Model.Variacion is { } v)
+        {
+            <p class="ls-kpi-delta @(v > 0 ? "sube" : v < 0 ? "baja" : "")">
+                <span aria-hidden="true">@(v > 0 ? "▲" : v < 0 ? "▼" : "■")</span>
+                @(v > 0 ? "+" : "")@v.ToString("0.0")&nbsp;% frente a @nombreAnterior (@Tienda.Dinero(Model.IngresosAnterior))
+            </p>
+        }
+        else
+        {
+            <p class="ls-kpi-delta">Sin ingresos @nombreAnterior para comparar</p>
+        }
+    </div>
+    <div class="ls-kpi">
+        <p class="ls-kpi-etiqueta">Pedidos realizados</p>
+        <p class="ls-kpi-valor">@Model.Pedidos</p>
+        <p class="ls-kpi-delta">Vendido: @Tienda.Dinero(Model.Vendido)</p>
+    </div>
+    <div class="ls-kpi">
+        <p class="ls-kpi-etiqueta">Ticket promedio</p>
+        <p class="ls-kpi-valor">@Tienda.Dinero(Model.TicketPromedio)</p>
+        <p class="ls-kpi-delta">Por pedido no cancelado</p>
+    </div>
+    <div class="ls-kpi">
+        <p class="ls-kpi-etiqueta">Por cobrar</p>
+        <p class="ls-kpi-valor">@Tienda.Dinero(Model.MontoPorCobrar)</p>
+        <p class="ls-kpi-delta">@Model.PorCobrar pedido(s) sin pago confirmado</p>
+    </div>
+</section>
+
+<div class="row g-4">
+    <section class="col-xl-6" aria-labelledby="t-metodos">
+        <div class="ls-panel h-100">
+            <h2 class="ls-filtro-titulo" id="t-metodos">Cobrado por método de pago</h2>
+            @if (Model.PorMetodo.Count == 0)
+            {
+                <p class="text-body-secondary small mb-0">No se confirmaron pagos en este periodo.</p>
+            }
+            else
+            {
+                <table class="ls-tabla">
+                    <thead><tr><th scope="col">Método</th><th scope="col" class="num">Pagos</th><th scope="col" class="num">Total</th><th scope="col" class="num">%</th></tr></thead>
+                    <tbody>
+                        @foreach (var m in Model.PorMetodo)
+                        {
+                            <tr>
+                                <td>@TextosPedido.Metodo(m.Metodo)</td>
+                                <td class="num">@m.Cantidad</td>
+                                <td class="num">@Tienda.Dinero(m.Total)</td>
+                                <td class="num">@(Model.Ingresos == 0 ? "—" : (m.Total / Model.Ingresos * 100).ToString("0.0"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot><tr><td>Total</td><td class="num">@Model.PagosConfirmados</td><td class="num">@Tienda.Dinero(Model.Ingresos)</td><td class="num">100</td></tr></tfoot>
+                </table>
+            }
+        </div>
+    </section>
+
+    <section class="col-xl-6" aria-labelledby="t-otros">
+        <div class="ls-panel h-100">
+            <h2 class="ls-filtro-titulo" id="t-otros">Otros datos del periodo</h2>
+            <dl class="ls-totales mb-0">
+                <div><dt>Descuentos otorgados (cupones)</dt><dd class="ls-numero">@Tienda.Dinero(Model.Descuentos)</dd></div>
+                <div><dt>Envíos cobrados</dt><dd class="ls-numero">@Tienda.Dinero(Model.Envios)</dd></div>
+                <div><dt>Pedidos cancelados</dt><dd class="ls-numero">@Model.Cancelados · @Tienda.Dinero(Model.MontoCancelado)</dd></div>
+                <div><dt>Pagos confirmados</dt><dd class="ls-numero">@Model.PagosConfirmados</dd></div>
+            </dl>
+        </div>
+    </section>
+
+    <section class="col-12" aria-labelledby="t-top">
+        <div class="ls-panel">
+            <h2 class="ls-filtro-titulo" id="t-top">Productos más vendidos</h2>
+            @if (Model.TopProductos.Count == 0)
+            {
+                <p class="text-body-secondary small mb-0">No hubo ventas en este periodo.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="ls-tabla">
+                        <thead><tr><th scope="col">#</th><th scope="col">Producto</th><th scope="col">SKU</th><th scope="col" class="num">Unidades</th><th scope="col" class="num">Total</th></tr></thead>
+                        <tbody>
+                            @for (var i = 0; i < Model.TopProductos.Count; i++)
+                            {
+                                var p = Model.TopProductos[i];
+                                <tr><td>@(i + 1)</td><td>@p.Nombre</td><td class="text-body-secondary">@p.Sku</td><td class="num">@p.Unidades</td><td class="num">@Tienda.Dinero(p.Total)</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+
+    @if (Model.PorDia.Count > 0)
+    {
+        <section class="col-12" aria-labelledby="t-dias">
+            <div class="ls-panel">
+                <h2 class="ls-filtro-titulo" id="t-dias">Día por día</h2>
+                <div class="table-responsive">
+                    <table class="ls-tabla">
+                        <thead><tr><th scope="col">Fecha</th><th scope="col" class="num">Pedidos</th><th scope="col" class="num">Ingresos cobrados</th><th scope="col"><span class="visually-hidden">Ver día</span></th></tr></thead>
+                        <tbody>
+                            @foreach (var d in Model.PorDia)
+                            {
+                                <tr class="@(d.Fecha > hoy ? "text-body-secondary" : "")">
+                                    <td>@d.Fecha.ToString("ddd dd/MM", System.Globalization.CultureInfo.GetCultureInfo("es-BO"))</td>
+                                    <td class="num">@d.Pedidos</td>
+                                    <td class="num">@Tienda.Dinero(d.Ingresos)</td>
+                                    <td class="text-end">@if (d.Fecha <= hoy) { <a href="@Url("dia", d.Fecha)" class="small">Ver</a> }</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot><tr><td>Total</td><td class="num">@Model.PorDia.Sum(d => d.Pedidos)</td><td class="num">@Tienda.Dinero(Model.Ingresos)</td><td></td></tr></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+    }
+
+    <section class="col-12" aria-labelledby="t-detalle">
+        <div class="ls-panel">
+            <h2 class="ls-filtro-titulo" id="t-detalle">Pagos cobrados (@Model.Pagos.Count)</h2>
+            @if (Model.Pagos.Count == 0)
+            {
+                <p class="text-body-secondary small mb-0">Sin pagos confirmados en este periodo.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="ls-tabla">
+                        <thead><tr><th scope="col">Fecha y hora</th><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Método</th><th scope="col" class="num">Monto</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in Model.Pagos.Take(100))
+                            {
+                                <tr>
+                                    <td class="text-nowrap">@p.FechaLocal.ToString("dd/MM HH:mm")</td>
+                                    <td class="ls-numero">@p.Pedido</td>
+                                    <td>@p.Cliente</td>
+                                    <td>@TextosPedido.Metodo(p.Metodo)@if (p.Proveedor?.StartsWith("prueba-") == true) { <span class="ls-etiqueta-prueba">Prueba</span> }</td>
+                                    <td class="num">@Tienda.Dinero(p.Monto)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.Pagos.Count > 100) { <p class="small text-body-secondary mt-2 mb-0">Se muestran 100; el CSV incluye todos.</p> }
+            }
+        </div>
+    </section>
+</div>

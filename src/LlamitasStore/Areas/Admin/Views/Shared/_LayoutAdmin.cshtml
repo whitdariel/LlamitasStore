@@ -1,0 +1,41 @@
+@{
+    Layout = "_Layout";
+    var actual = ViewData["SeccionAdmin"] as string ?? "";
+    var esAdmin = User.IsInRole(Roles.Administrador);
+    var menu = new List<(string Clave, string Url, string Icono, string Texto)>();
+    if (esAdmin) menu.Add(("resumen", "/admin/resumen", "tendencia", "Resumen de ventas"));
+    menu.Add(("pagos", "/admin/pagos", "pago", "Pagos por revisar"));
+    if (esAdmin) menu.Add(("configuracion", "/admin/configuracion-pagos", "escudo", "Configuración de pagos"));
+}
+<div class="ls-contenedor ls-cabecera-pagina">
+    <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="/admin">Administración</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+        </ol>
+    </nav>
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <nav class="ls-panel ls-menu-cuenta" aria-label="Administración">
+                <ul class="list-unstyled mb-0">
+                    @foreach (var (clave, url, icono, texto) in menu)
+                    {
+                        <li>
+                            <a class="ls-filtro-enlace @(clave == actual ? "activo" : "")" href="@url" aria-current="@(clave == actual ? "page" : null)">
+                                <span><svg class="ls-icono me-2" aria-hidden="true"><use href="/images/iconos.svg#@icono"></use></svg>@texto</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        </aside>
+        <div class="col-lg-9">
+            <h1 class="ls-titulo-seccion mb-4">@ViewData["Title"]</h1>
+            @RenderBody()
+        </div>
+    </div>
+</div>
+
+@section Head { @RenderSection("Head", required: false) }
+@section Scripts { @RenderSection("Scripts", required: false) }

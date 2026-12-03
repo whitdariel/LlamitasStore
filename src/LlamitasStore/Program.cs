@@ -7,8 +7,11 @@ using LlamitasStore.Services;
 using LlamitasStore.Services.Catalogo;
 using LlamitasStore.Services.Correo;
 using LlamitasStore.Services.Cuentas;
+using LlamitasStore.Services.Pagos;
+using LlamitasStore.Services.Reportes;
 using LlamitasStore.Services.Ventas;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -132,6 +135,25 @@ builder.Services.AddScoped<ServicioCupones>();
 builder.Services.AddScoped<ServicioCarrito>();
 builder.Services.AddScoped<CarritoActual>();
 builder.Services.AddScoped<ServicioPedidos>();
+
+// ---------- Pagos ----------
+// Claves de cifrado FUERA de la base de datos: una copia de la base no basta para leer comprobantes ni datos de pago.
+// En producción la carpeta debe estar en un volumen persistente y con respaldo (si se pierde, lo cifrado no se recupera).
+var carpetaClaves = config["Seguridad:CarpetaClaves"] is { Length: > 0 } c ? c : Path.Combine(builder.Environment.ContentRootPath, "App_Data", "claves");
+builder.Services.AddDataProtection()
+    .SetApplicationName("LlamitasStore")
+    .PersistKeysToFileSystem(new DirectoryInfo(carpetaClaves));
+
+builder.Services.Configure<OpcionesPagos>(config.GetSection("Pagos"));
+builder.Services.AddSingleton<CifradorPagos>();
+builder.Services.AddSingleton<IPasarelaPago, PasarelaPruebaTarjeta>();
+builder.Services.AddSingleton<IPasarelaPago, PasarelaPruebaCripto>();
+builder.Services.AddHttpClient<PasarelaBinancePay>();
+builder.Services.AddTransient<IPasarelaPago>(sp => sp.GetRequiredService<PasarelaBinancePay>());
+builder.Services.AddScoped<SelectorPasarelas>();
+builder.Services.AddScoped<ServicioPagos>();
+builder.Services.AddScoped<ServicioReportes>();
+builder.Services.AddHostedService<VencimientoPagos>();
 
 builder.Services.Configure<OpcionesCorreo>(config.GetSection("Correo"));
 builder.Services.AddSingleton<PlantillasCorreo>();

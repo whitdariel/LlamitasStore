@@ -37,8 +37,11 @@ public class ServicioPedidos
     /// Convierte el carrito del usuario en un pedido. Todo ocurre en UNA transacción:
     /// si algo falla (stock, cupón, dirección) no se descuenta nada ni se crea el pedido.
     /// </summary>
-    public async Task<ResultadoPedido> CrearDesdeCarritoAsync(int usuarioId, CheckoutVm vm, CancellationToken ct = default)
+    /// <param name="metodosPermitidos">Métodos de pago habilitados ahora (los en línea dependen de la configuración).</param>
+    public async Task<ResultadoPedido> CrearDesdeCarritoAsync(int usuarioId, CheckoutVm vm, IReadOnlySet<MetodoPago> metodosPermitidos, CancellationToken ct = default)
     {
+        if (vm.MetodoPago is not { } metodo || !metodosPermitidos.Contains(metodo))
+            return new ResultadoPedido(null, ["Elige un método de pago disponible."]);
         try
         {
             var numero = await _db.EnTransaccionAsync(c => CrearInternoAsync(usuarioId, vm, c), ct);
@@ -58,8 +61,9 @@ public class ServicioPedidos
 
         var direccion = await _db.Direcciones.AsNoTracking().FirstOrDefaultAsync(d => d.Id == vm.DireccionId && d.UsuarioId == usuarioId, ct)
             ?? throw new ErrorPedido("Elige una dirección de envío válida.");
-        if (vm.MetodoPago is not (MetodoPago.ContraEntrega or MetodoPago.Transferencia))
+        if (vm.MetodoPago is null || !Enum.IsDefined(vm.MetodoPago.Value))
             throw new ErrorPedido("Elige un método de pago válido.");
+        var enLinea = vm.MetodoPago is MetodoPago.Tarjeta or MetodoPago.Cripto;
 
         var carrito = await _db.Carritos
             .Include(c => c.Items).ThenInclude(i => i.Producto)
@@ -154,11 +158,15 @@ public class ServicioPedidos
             });
         }
         pedido.Historial.Add(new PedidoEstadoHistorial { Estado = EstadoPedido.Pendiente, Comentario = "Pedido recibido.", UsuarioId = usuarioId, Fecha = ahora });
-        pedido.Pagos.Add(new Pago
+        // Tarjeta y cripto: el intento de pago se crea al abrir la pasarela (ServicioPagos.IniciarPagoEnLineaAsync).
+        if (!enLinea)
         {
-            Metodo = vm.MetodoPago.Value, Estado = EstadoPago.Pendiente, Monto = totales.Total, Fecha = ahora,
-            Referencia = string.IsNullOrWhiteSpace(vm.ReferenciaPago) ? null : vm.ReferenciaPago.Trim()
-        });
+            pedido.Pagos.Add(new Pago
+            {
+                Metodo = vm.MetodoPago.Value, Estado = EstadoPago.Pendiente, Monto = totales.Total, Fecha = ahora,
+                Referencia = string.IsNullOrWhiteSpace(vm.ReferenciaPago) ? null : vm.ReferenciaPago.Trim()
+            });
+        }
         _db.Pedidos.Add(pedido);
         await _db.SaveChangesAsync(ct);
 
@@ -233,7 +241,12 @@ public class ServicioPedidos
                 pedido.Estado = EstadoPedido.Cancelado;
                 pedido.FechaActualizacion = _reloj.GetUtcNow().UtcDateTime;
                 pedido.Historial.Add(new PedidoEstadoHistorial { Estado = EstadoPedido.Cancelado, Comentario = "Cancelado por el cliente.", UsuarioId = usuarioId, Fecha = pedido.FechaActualizacion.Value });
-                foreach (var pago in pedido.Pagos.Where(p => p.Estado == EstadoPago.Pendiente)) pago.Estado = EstadoPago.Rechazado;
+                if (pedido.Pagos.Any(p => p.Estado == EstadoPago.Confirmado)) return false; // ya pagado: lo gestiona la tienda
+                foreach (var pago in pedido.Pagos.Where(p => p.Estado is EstadoPago.Pendiente or EstadoPago.EnRevision))
+                {
+                    pago.Estado = EstadoPago.Rechazado;
+                    pago.MotivoRechazo ??= "Pedido cancelado por el cliente.";
+                }
                 await _db.SaveChangesAsync(c);
                 return true;
             }, ct);

@@ -33,6 +33,9 @@ public class AppDbContext : IdentityDbContext<Usuario, Rol, int>
     public DbSet<DetallePedido> DetallesPedido => Set<DetallePedido>();
     public DbSet<PedidoEstadoHistorial> PedidoHistorial => Set<PedidoEstadoHistorial>();
     public DbSet<Pago> Pagos => Set<Pago>();
+    public DbSet<ComprobantePago> ComprobantesPago => Set<ComprobantePago>();
+    public DbSet<EventoPago> EventosPago => Set<EventoPago>();
+    public DbSet<ArchivoTienda> ArchivosTienda => Set<ArchivoTienda>();
     public DbSet<Cupon> Cupones => Set<Cupon>();
     public DbSet<Promocion> Promociones => Set<Promocion>();
 
@@ -317,8 +320,44 @@ public class AppDbContext : IdentityDbContext<Usuario, Rol, int>
         {
             e.ToTable("pago", t => t.HasCheckConstraint("ck_pago_monto", "monto >= 0"));
             e.Property(p => p.Referencia).HasMaxLength(100);
+            e.Property(p => p.Proveedor).HasMaxLength(30);
+            e.Property(p => p.IdExterno).HasMaxLength(100);
+            e.Property(p => p.MontoExterno).HasPrecision(18, 8);
+            e.Property(p => p.MonedaExterna).HasMaxLength(10);
+            e.Property(p => p.DatosCifrados).HasMaxLength(8000);
+            e.Property(p => p.MotivoRechazo).HasMaxLength(300);
+            e.HasIndex(p => new { p.Proveedor, p.IdExterno }).IsUnique();
+            e.HasIndex(p => new { p.Estado, p.Fecha });
+            e.HasIndex(p => p.FechaConfirmacion);
             e.HasOne(p => p.Pedido).WithMany(p => p.Pagos).HasForeignKey(p => p.PedidoId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(p => p.ConfirmadoPor).WithMany().HasForeignKey(p => p.ConfirmadoPorId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<ComprobantePago>(e =>
+        {
+            e.ToTable("comprobante_pago");
+            e.Property(c => c.TipoContenido).HasMaxLength(50).IsRequired();
+            e.HasIndex(c => c.PagoId).IsUnique();
+            e.HasOne(c => c.Pago).WithOne(p => p.Comprobante).HasForeignKey<ComprobantePago>(c => c.PagoId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<EventoPago>(e =>
+        {
+            e.ToTable("evento_pago");
+            e.Property(x => x.Proveedor).HasMaxLength(30).IsRequired();
+            e.Property(x => x.IdEvento).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Tipo).HasMaxLength(40).IsRequired();
+            e.Property(x => x.CuerpoCifrado).IsRequired();
+            e.HasIndex(x => new { x.Proveedor, x.IdEvento }).IsUnique();
+            e.HasOne(x => x.Pago).WithMany().HasForeignKey(x => x.PagoId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<ArchivoTienda>(e =>
+        {
+            e.ToTable("archivo_tienda");
+            e.HasKey(a => a.Clave);
+            e.Property(a => a.Clave).HasMaxLength(60);
+            e.Property(a => a.TipoContenido).HasMaxLength(50).IsRequired();
         });
 
         b.Entity<Cupon>(e =>

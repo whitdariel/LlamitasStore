@@ -45,26 +45,45 @@
 
                 <fieldset class="ls-panel">
                     <legend class="ls-paso"><span class="ls-paso-numero">2</span> Método de pago</legend>
+                    @{
+                        (MetodoPago Metodo, string Titulo, string Descripcion)[] opciones =
+                        [
+                            (MetodoPago.Tarjeta, "Tarjeta de crédito o débito",
+                                $"Visa, Mastercard o Amex. Pagas en la página segura de la pasarela; tienes {Model.MinutosPagoEnLinea} minutos para completar el pago."),
+                            (MetodoPago.Qr, "Pago con QR",
+                                "Escanea nuestro QR desde la app de tu banco y sube el comprobante. Confirmamos tu pedido al verificarlo."),
+                            (MetodoPago.Cripto, "Criptomonedas (Binance Pay)",
+                                $"Pagas en USDT desde tu cuenta de Binance. Tienes {Model.MinutosPagoEnLinea} minutos para completar el pago."),
+                            (MetodoPago.Transferencia, "Transferencia bancaria",
+                                "Transfiere y sube el comprobante. Confirmamos tu pedido cuando verificamos el pago."),
+                            (MetodoPago.ContraEntrega, "Pago contra entrega", "Pagas al recibir tu pedido.")
+                        ];
+                    }
                     <div class="d-grid gap-2">
-                        <label class="ls-opcion-radio">
-                            <input type="radio" class="form-check-input" name="MetodoPago" value="@MetodoPago.ContraEntrega" checked="@(f.MetodoPago == MetodoPago.ContraEntrega)" />
-                            <span><strong>Pago contra entrega</strong>
-                                <span class="d-block text-body-secondary small">Pagas al recibir tu pedido.</span></span>
-                        </label>
-                        <label class="ls-opcion-radio">
-                            <input type="radio" class="form-check-input" name="MetodoPago" value="@MetodoPago.Transferencia" checked="@(f.MetodoPago == MetodoPago.Transferencia)" />
-                            <span><strong>Transferencia bancaria</strong>
-                                <span class="d-block text-body-secondary small">Confirmamos tu pedido cuando verificamos el pago.</span></span>
-                        </label>
+                        @foreach (var (metodo, titulo, descripcion) in opciones)
+                        {
+                            var disponible = Model.MetodosDisponibles.Contains(metodo);
+                            <label class="ls-opcion-radio @(disponible ? "" : "deshabilitada")">
+                                <input type="radio" class="form-check-input" name="MetodoPago" value="@metodo"
+                                       checked="@(disponible && f.MetodoPago == metodo)" disabled="@(!disponible)" />
+                                <span><strong>@titulo</strong>
+                                    @if (Model.MetodosEnPrueba.Contains(metodo)) { <span class="ls-etiqueta-prueba">Modo prueba</span> }
+                                    <span class="d-block text-body-secondary small">@(disponible ? descripcion : "No disponible por el momento.")</span></span>
+                            </label>
+                        }
                     </div>
                     <div class="ls-instrucciones mt-3">
-                        <p class="ls-filtro-titulo mb-1">Datos para transferir</p>
+                        <p class="ls-filtro-titulo mb-1">Si eliges transferencia</p>
                         <p class="small mb-3 ls-texto-largo">@Model.InstruccionesTransferencia</p>
                         <label for="ReferenciaPago" class="form-label small">N.º de comprobante (si ya transferiste)</label>
                         <input name="ReferenciaPago" id="ReferenciaPago" value="@f.ReferenciaPago" class="form-control form-control-sm" maxlength="100" autocomplete="off" />
-                        <span class="form-text text-body-secondary">Opcional. También puedes enviarlo después.</span>
+                        <span class="form-text text-body-secondary">Opcional. Después de confirmar podrás subir la foto del comprobante.</span>
                     </div>
-                    <p class="small text-body-secondary mt-3 mb-0">No pedimos ni guardamos números de tarjeta ni claves bancarias.</p>
+                    <p class="ls-seguro mt-3 mb-0">
+                        <svg class="ls-icono flex-shrink-0" aria-hidden="true"><use href="/images/iconos.svg#candado"></use></svg>
+                        <span>Conexión cifrada. Nunca vemos ni guardamos el número de tu tarjeta: lo escribes en la pasarela de pago.
+                            Los comprobantes se guardan cifrados y solo los ve el personal de la tienda.</span>
+                    </p>
                 </fieldset>
 
                 <fieldset class="ls-panel">
@@ -88,7 +107,7 @@
                     </ul>
                     <partial name="_ResumenTotales" model="Model.Carrito" />
                     <button type="submit" class="btn btn-primary btn-lg w-100 mt-4" disabled="@(!Model.Carrito.PuedeComprar || Model.Direcciones.Count == 0)">
-                        Confirmar pedido
+                        Confirmar y pagar
                     </button>
                     <p class="small text-body-secondary mt-2 mb-0">Al confirmar reservamos el stock de tus productos. Puedes cancelar mientras el pedido esté pendiente.</p>
                     <a class="btn btn-link btn-sm px-0 mt-2" href="/carrito">Volver al carrito</a>

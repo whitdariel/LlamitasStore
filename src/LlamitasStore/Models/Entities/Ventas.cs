@@ -92,8 +92,9 @@ public class PedidoEstadoHistorial
 }
 
 /// <summary>
-/// Pago de un pedido. Solo guarda una referencia (p. ej. número de comprobante de transferencia):
-/// nunca números de tarjeta ni datos bancarios.
+/// Intento de pago de un pedido (un pedido puede tener varios: p. ej. una tarjeta rechazada y luego otra aprobada).
+/// NUNCA se guardan números de tarjeta, CVV ni claves: la tarjeta se escribe en la pasarela, no en la tienda.
+/// Lo poco sensible que devuelve la pasarela (marca y últimos 4 dígitos, datos del pagador) va cifrado en <see cref="DatosCifrados"/>.
 /// </summary>
 public class Pago
 {
@@ -102,12 +103,67 @@ public class Pago
     public Pedido Pedido { get; set; } = null!;
     public MetodoPago Metodo { get; set; }
     public EstadoPago Estado { get; set; } = EstadoPago.Pendiente;
+    /// <summary>Monto en la moneda de la tienda (Bs.).</summary>
     public decimal Monto { get; set; }
+    /// <summary>Referencia que escribe el cliente (n.º de comprobante de transferencia o QR).</summary>
     public string? Referencia { get; set; }
     public DateTime Fecha { get; set; } = DateTime.UtcNow;
     public DateTime? FechaConfirmacion { get; set; }
     public int? ConfirmadoPorId { get; set; }
     public Usuario? ConfirmadoPor { get; set; }
+
+    // ---- Pagos en línea (pasarela) ----
+    /// <summary>Pasarela que procesa el pago ("prueba-tarjeta", "binancepay"…); null en pagos manuales.</summary>
+    public string? Proveedor { get; set; }
+    /// <summary>Id de la sesión/orden en la pasarela (para cruzar el webhook con este pago).</summary>
+    public string? IdExterno { get; set; }
+    /// <summary>Monto cobrado por la pasarela en su moneda (p. ej. USDT en cripto).</summary>
+    public decimal? MontoExterno { get; set; }
+    public string? MonedaExterna { get; set; }
+    /// <summary>Hasta cuándo se espera el pago; después el pedido se cancela y el stock se libera.</summary>
+    public DateTime? FechaExpiracion { get; set; }
+    /// <summary>Detalles de la pasarela cifrados con ASP.NET Data Protection (JSON).</summary>
+    public string? DatosCifrados { get; set; }
+    public string? MotivoRechazo { get; set; }
+
+    public ComprobantePago? Comprobante { get; set; }
+}
+
+/// <summary>Comprobante (imagen o PDF) que sube el cliente. El contenido se guarda cifrado; solo el personal lo puede ver.</summary>
+public class ComprobantePago
+{
+    public int Id { get; set; }
+    public int PagoId { get; set; }
+    public Pago Pago { get; set; } = null!;
+    public string TipoContenido { get; set; } = string.Empty;
+    public int Tamano { get; set; }
+    public byte[] ContenidoCifrado { get; set; } = [];
+    public DateTime Fecha { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>
+/// Cada notificación (webhook) recibida de una pasarela. Sirve para no procesar dos veces el mismo evento
+/// y como auditoría; el cuerpo original se guarda cifrado.
+/// </summary>
+public class EventoPago
+{
+    public int Id { get; set; }
+    public string Proveedor { get; set; } = string.Empty;
+    public string IdEvento { get; set; } = string.Empty;
+    public string Tipo { get; set; } = string.Empty;
+    public int? PagoId { get; set; }
+    public Pago? Pago { get; set; }
+    public string CuerpoCifrado { get; set; } = string.Empty;
+    public DateTime Fecha { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Archivo pequeño de configuración de la tienda (p. ej. la imagen del QR de cobro).</summary>
+public class ArchivoTienda
+{
+    public string Clave { get; set; } = string.Empty;
+    public string TipoContenido { get; set; } = string.Empty;
+    public byte[] Contenido { get; set; } = [];
+    public DateTime Fecha { get; set; } = DateTime.UtcNow;
 }
 
 public class Cupon
